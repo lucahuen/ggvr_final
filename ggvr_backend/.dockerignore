@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.env
+.git/
+.gitignore
+storage/
+.DS_Store
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
