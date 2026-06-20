@@ -5,8 +5,15 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
+  - enabled: 0
+    path: Assets/Scenes/AllAssetsTogether.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/Demo Scene + Locomotion.unity
+    guid: d89c2b0db4153fd4ea929748937ab8ed
   m_configObjects:
+    Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 0b1f8e11563e1bf409609e557ca90431, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 3cd5fd5752a4309489c0e73968734c65, type: 2}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: c5fa6d483d3f6f74d8350c17f2728e54, type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 73f658567f3dcc0419d682c8c6d5a73b, type: 2}
