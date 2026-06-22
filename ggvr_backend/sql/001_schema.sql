@@ -212,3 +212,75 @@ CREATE TABLE IF NOT EXISTS recording_frame_state (
         )
     )
 );
+
+CREATE TABLE IF NOT EXISTS participant_gesture_metrics (
+    participant_metric_id  SERIAL  PRIMARY KEY,
+    participant_id INTEGER NOT NULL REFERENCES participant(participant_id),
+    gesture_id INTEGER NOT NULL REFERENCES gesture(gesture_id),
+    UNIQUE (participant_id, gesture_id),
+    speed_mean FLOAT, speed_max FLOAT, speed_std FLOAT,
+    accel_mean FLOAT, accel_max FLOAT, accel_std FLOAT,
+    jerk_mean FLOAT, jerk_max  FLOAT, jerk_std  FLOAT,
+    curv_mean FLOAT, curv_max  FLOAT, curv_std  FLOAT
+);
+
+ 
+CREATE TABLE IF NOT EXISTS recording_metrics (
+    recording_metrics_id SERIAL  PRIMARY KEY,
+    recording_id INTEGER NOT NULL REFERENCES gesture_recording(recording_id) ON DELETE CASCADE,
+    speed_mean  FLOAT, speed_max FLOAT, speed_std FLOAT,
+    accel_mean  FLOAT, accel_max FLOAT, accel_std FLOAT,
+    jerk_mean   FLOAT, jerk_max  FLOAT, jerk_std  FLOAT,
+    curv_mean  FLOAT, curv_max  FLOAT, curv_std  FLOAT
+);
+
+CREATE TABLE IF NOT EXISTS gold_standard_frames (
+    gold_standard_id SERIAL PRIMARY KEY ON DELETE CASCADE,
+    gesture_id    INTEGER NOT NULL REFERENCES gesture(gesture_id),
+    elapsed_time FLOAT   NOT NULL,
+    
+    hmd_px REAL NULL,
+    hmd_py REAL NULL,
+    hmd_pz REAL NULL,
+
+    hmd_rx REAL NULL,
+    hmd_ry REAL NULL,
+    hmd_rz REAL NULL,
+    hmd_rw REAL NULL,
+
+    left_hand_scale REAL NULL,
+    right_hand_scale REAL NULL,
+
+    left_joints REAL[][] NULL,
+    right_joints REAL[][] NULL,
+
+    CHECK (frame_index >= 0),
+    CHECK (elapsed_time >= 0),
+
+    CHECK (
+        left_joints IS NULL OR
+        (
+            COALESCE(array_ndims(left_joints), 0) = 2
+            AND COALESCE(array_length(left_joints, 1), 0) = 26
+            AND COALESCE(array_length(left_joints, 2), 0) = 7
+        )
+    ),
+
+    CHECK (
+        right_joints IS NULL OR
+        (
+            COALESCE(array_ndims(right_joints), 0) = 2
+            AND COALESCE(array_length(right_joints, 1), 0) = 26
+            AND COALESCE(array_length(right_joints, 2), 0) = 7
+        )
+    )
+);
+
+CREATE TABLE IF NOT EXISTS gold_standard_metric (
+    gold_metrics_id SERIAL  PRIMARY KEY,
+    gesture_id INTEGER NOT NULL UNIQUE REFERENCES gesture(gesture_id),
+    speed_mean FLOAT, speed_max FLOAT, speed_std FLOAT,
+    accel_mean FLOAT, accel_max FLOAT, accel_std FLOAT,
+    jerk_mean FLOAT, jerk_max  FLOAT, jerk_std  FLOAT,
+    curv_mean FLOAT, curv_max  FLOAT, curv_std  FLOAT
+);
