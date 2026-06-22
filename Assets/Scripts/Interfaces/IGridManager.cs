@@ -1,10 +1,22 @@
+using UnityEngine;
+
 public interface IGridManager
 {
-    void CreateGrid();
+    void ChangeGrid(int width, int height);
     void ClearGrid();
+    void BlockCell(int x, int y);
+
+    void InsertObstacle(int x, int y, int objectID);
+    void RemoveObstacleByID(int objectID); 
     
-    void InsertObject(int x, int y, int objectID);
-    void MoveObjectByID(int objectID, int newX, int newY);
-    int ObjectOnCell(int x, int y);
-    void RemoveObjectByID(int objectID);
+    void InsertUnit(int x, int y, int objectID);
+    void MoveUnitByID(int objectID, int newX, int newY);
+    void RemoveUnitByID(int objectID);
+
+    bool isCellAvailable(int x, int y);
+    bool isCellObstructed(int x, int y);
+
+    int UnitOnCell(int x, int y);
+    Vector2Int GetUnitPosition(int objectID);
+    Vector2Int GetObstaclePosition(int objectID);
 }
