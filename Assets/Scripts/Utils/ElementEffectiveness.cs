@@ -4,9 +4,9 @@
  */
 public static class ElementEffectiveness
 {
-    int effectiveDamange = 2;
-    int neutralDamage = 1;
-    int ineffectiveDamage = 0;
+    private const int effectiveDamage = 2;
+    private const int neutralDamage = 1;
+    private const int ineffectiveDamage = 0;
 
 
     /**
@@ -19,13 +19,13 @@ public static class ElementEffectiveness
     {
         return (attackElement, defenseElement) switch
         {
-            (ElementType.Fire, ElementType.Earth) => effectiveDamange,
+            (ElementType.Fire, ElementType.Earth) => effectiveDamage,
             (ElementType.Fire, ElementType.Water) => ineffectiveDamage,
-            (ElementType.Water, ElementType.Fire) => effectiveDamange,
+            (ElementType.Water, ElementType.Fire) => effectiveDamage,
             (ElementType.Water, ElementType.Air) => ineffectiveDamage,
-            (ElementType.Earth, ElementType.Air) => effectiveDamange,
+            (ElementType.Earth, ElementType.Air) => effectiveDamage,
             (ElementType.Earth, ElementType.Fire) => ineffectiveDamage,
-            (ElementType.Air, ElementType.Water) => effectiveDamange,
+            (ElementType.Air, ElementType.Water) => effectiveDamage,
             (ElementType.Air, ElementType.Earth) => ineffectiveDamage,
             _ => neutralDamage
         };
