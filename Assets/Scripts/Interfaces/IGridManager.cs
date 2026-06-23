@@ -1,7 +1,24 @@
+using System;
 using UnityEngine;
 
 public interface IGridManager
 {
+    int Width { get; }
+    int Height { get; }
+    Vector3 Origin { get; }
+    float CellSize { get; }
+
+    event Action OnGridChanged;
+    event Action OnGridCleared;
+    event Action<Vector2Int> OnCellBlocked;
+
+    event Action<int, Vector2Int> OnUnitInserted;
+    event Action<int, Vector2Int> OnUnitMoved;
+    event Action<int> OnUnitRemoved;
+
+    event Action<int, Vector2Int> OnObstacleInserted;
+    event Action<int> OnObstacleRemoved;
+
     void ChangeGrid(int width, int height);
     void ClearGrid();
     void BlockCell(int x, int y);
@@ -15,8 +32,13 @@ public interface IGridManager
 
     bool isCellAvailable(int x, int y);
     bool isCellObstructed(int x, int y);
+    CellType GetCellType(int x, int y);
 
     int UnitOnCell(int x, int y);
     Vector2Int GetUnitPosition(int objectID);
     Vector2Int GetObstaclePosition(int objectID);
+
+    Vector3 GetWorldPositionByCell(int x, int y);
+    Vector3 GetWorldPositionByUnitID(int objectID);
+    Vector3 GetWorldPositionByObstacleID(int objectID);
 }
