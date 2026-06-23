@@ -101,7 +101,7 @@ public class GridView : MonoBehaviour
         {
             CellType cellType = gridManager.GetCellType(x, y);
             Vector2Int pos = new Vector2Int(x, y);
-            Vector3 worldPos = gridManager.GetWorldPosition(x, y);
+            Vector3 worldPos = gridManager.GetWorldPositionByCell(x, y);
 
             TileView tile = Instantiate(tilePrefab, worldPos, Quaternion.identity, transform);
             tile.transform.localScale = new Vector3(cellSize, tile.transform.localScale.y, cellSize);
