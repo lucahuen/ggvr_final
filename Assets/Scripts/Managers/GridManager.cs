@@ -1,8 +1,55 @@
+using System;
 using UnityEngine;
 
+/**
+ * \brief Manages the logic of the Movement Grid.
+*/
 public class GridManager : IGridManager
 {
     private Grid grid;
+
+    public int Width => grid.Width;
+    public int Height => grid.Height;
+
+    /**
+     * \brief Fired when the grid dimensions change (after ChangeGrid), requiring a full visual rebuild.
+    */
+    public event Action OnGridChanged;
+
+    /**
+     * \brief Fired when the grid is cleared, resetting all cells to traversable and removing all objects.
+    */
+    public event Action OnGridCleared;
+
+    /**
+     * \brief Fired when a cell is blocked.
+    */
+    public event Action<Vector2Int> OnCellBlocked;
+
+    /**
+     * \brief Fired when a unit is inserted, passing its ID and grid position.
+    */
+    public event Action<int, Vector2Int> OnUnitInserted;
+
+    /**
+     * \brief Fired when a unit is moved, passing its ID and new grid position.
+    */
+    public event Action<int, Vector2Int> OnUnitMoved;
+
+    /**
+     * \brief Fired when a unit is removed, passing its ID.
+    */
+    public event Action<int> OnUnitRemoved;
+
+    /**
+     * \brief Fired when an obstacle is inserted, passing its ID and grid position.
+    */
+    public event Action<int, Vector2Int> OnObstacleInserted;
+
+    /**
+     * \brief Fired when an obstacle is removed, passing its ID.
+    */
+    public event Action<int> OnObstacleRemoved;
 
     /**
      * \brief Initializes the grid manager with a specified width and height.
@@ -22,6 +69,7 @@ public class GridManager : IGridManager
     public void ChangeGrid(int width, int height)
     {
         grid = new Grid(width, height);
+        OnGridChanged?.Invoke();
     }
 
     /**
@@ -36,33 +84,38 @@ public class GridManager : IGridManager
                 cell.cellType = CellType.Traversable;
                 cell.objectID = -1;
             }
+
+        OnGridCleared?.Invoke();
     }
 
     /**
-     * \brief Inserts an object into the grid at the specified coordinates.
-     * \param x The X coordinate of the cell where the object will be placed.
-     * \param y The Y coordinate of the cell where the object will be placed.
-     * \param objectID The ID of the object to be placed in the cell.
+     * \brief Inserts a unit into the grid at the specified coordinates.
+     * \param x The X coordinate of the cell where the unit will be placed.
+     * \param y The Y coordinate of the cell where the unit will be placed.
+     * \param objectID The ID of the unit to be placed in the cell.
     */
     public void InsertUnit(int x, int y, int objectID)
     {
-        if (grid.InBounds(x, y) && grid.GetCell(x, y).cellType == CellType.Traversable){
+        if (grid.InBounds(x, y) && grid.GetCell(x, y).cellType == CellType.Traversable)
+        {
             grid.GetCell(x, y).objectID = objectID;
+            OnUnitInserted?.Invoke(objectID, new Vector2Int(x, y));
         }
     }
 
     /**
-     * \brief Moves an object to a new position in the grid.
-     * \param objectID The ID of the object to be moved.
-     * \param newX The new X coordinate of the cell where the object will be placed.
-     * \param newY The new Y coordinate of the cell where the object will be placed.
+     * \brief Moves a unit to a new position in the grid.
+     * \param objectID The ID of the unit to be moved.
+     * \param newX The new X coordinate of the cell where the unit will be placed.
+     * \param newY The new Y coordinate of the cell where the unit will be placed.
     */
     public void MoveUnitByID(int objectID, int newX, int newY)
     {
         if (grid.InBounds(newX, newY) && isCellAvailable(newX, newY))
         {
-            RemoveUnitByID(objectID);
+            ClearUnitFromGrid(objectID);
             grid.GetCell(newX, newY).objectID = objectID;
+            OnUnitMoved?.Invoke(objectID, new Vector2Int(newX, newY));
         }
     }
 
@@ -85,14 +138,23 @@ public class GridManager : IGridManager
     */
     public void RemoveUnitByID(int objectID)
     {
+        ClearUnitFromGrid(objectID);
+        OnUnitRemoved?.Invoke(objectID);
+    }
+
+    /**
+     * \brief Internal helper that clears a unit's objectID from whichever traversable cell it occupies,
+     *        without firing OnUnitRemoved. Used by both RemoveUnitByID and MoveUnitByID.
+     * \param objectID The ID of the unit to clear from the grid.
+    */
+    private void ClearUnitFromGrid(int objectID)
+    {
         for (int x = 0; x < grid.Width; x++)
             for (int y = 0; y < grid.Height; y++)
             {
                 Cell cell = grid.GetCell(x, y);
-                if(cell.cellType == CellType.Traversable){
-                    if (cell.objectID == objectID)
-                        cell.objectID = -1;
-                }
+                if (cell.cellType == CellType.Traversable && cell.objectID == objectID)
+                    cell.objectID = -1;
             }
     }
 
@@ -106,6 +168,7 @@ public class GridManager : IGridManager
         if (grid.InBounds(x, y))
         {
             grid.GetCell(x, y).cellType = CellType.Blocked;
+            OnCellBlocked?.Invoke(new Vector2Int(x, y));
         }
     }
 
@@ -121,6 +184,7 @@ public class GridManager : IGridManager
         {
             grid.GetCell(x, y).cellType = CellType.Obstacle;
             grid.GetCell(x, y).objectID = objectID;
+            OnObstacleInserted?.Invoke(objectID, new Vector2Int(x, y));
         }
     }
 
@@ -132,13 +196,15 @@ public class GridManager : IGridManager
     {
         for (int x = 0; x < grid.Width; x++)
             for (int y = 0; y < grid.Height; y++)
-        {
-            if (grid.GetCell(x, y).objectID == objectID)
             {
-                grid.GetCell(x, y).cellType = CellType.Traversable;
-                grid.GetCell(x, y).objectID = -1;
+                if (grid.GetCell(x, y).objectID == objectID)
+                {
+                    grid.GetCell(x, y).cellType = CellType.Traversable;
+                    grid.GetCell(x, y).objectID = -1;
+                }
             }
-        }
+
+        OnObstacleRemoved?.Invoke(objectID);
     }
 
     /**
@@ -170,6 +236,17 @@ public class GridManager : IGridManager
             return grid.GetCell(x, y).cellType == CellType.Obstacle || grid.GetCell(x, y).cellType == CellType.Blocked;
         }
         return false;
+    }
+
+    /**
+     * \brief Gets the CellType of a specific cell.
+     * \param x The X coordinate of the cell.
+     * \param y The Y coordinate of the cell.
+     * \return The CellType of the cell at (x, y).
+    */
+    public CellType GetCellType(int x, int y)
+    {
+        return grid.GetCell(x, y).cellType;
     }
 
     /**
