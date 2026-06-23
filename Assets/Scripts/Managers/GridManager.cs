@@ -2,63 +2,43 @@ using System;
 using UnityEngine;
 
 /**
- * \brief Manages the logic of the Movement Grid.
+ * \brief Manages the logic of the Movement Grid, including the mapping between grid coordinates
+ *        and their corresponding world-space positions.
 */
 public class GridManager : IGridManager
 {
     private Grid grid;
+    private Vector3 origin;
+    private float cellSize;
 
     public int Width => grid.Width;
     public int Height => grid.Height;
+    public Vector3 Origin => origin;
+    public float CellSize => cellSize;
 
-    /**
-     * \brief Fired when the grid dimensions change (after ChangeGrid), requiring a full visual rebuild.
-    */
     public event Action OnGridChanged;
-
-    /**
-     * \brief Fired when the grid is cleared, resetting all cells to traversable and removing all objects.
-    */
     public event Action OnGridCleared;
-
-    /**
-     * \brief Fired when a cell is blocked.
-    */
     public event Action<Vector2Int> OnCellBlocked;
 
-    /**
-     * \brief Fired when a unit is inserted, passing its ID and grid position.
-    */
     public event Action<int, Vector2Int> OnUnitInserted;
-
-    /**
-     * \brief Fired when a unit is moved, passing its ID and new grid position.
-    */
     public event Action<int, Vector2Int> OnUnitMoved;
-
-    /**
-     * \brief Fired when a unit is removed, passing its ID.
-    */
     public event Action<int> OnUnitRemoved;
 
-    /**
-     * \brief Fired when an obstacle is inserted, passing its ID and grid position.
-    */
     public event Action<int, Vector2Int> OnObstacleInserted;
-
-    /**
-     * \brief Fired when an obstacle is removed, passing its ID.
-    */
     public event Action<int> OnObstacleRemoved;
 
     /**
-     * \brief Initializes the grid manager with a specified width and height.
+     * \brief Initializes the grid manager with a specified width, height, world origin, and cell size.
      * \param width The width of the grid.
      * \param height The height of the grid.
+     * \param origin The world-space position corresponding to the center of cell (0, 0).
+     * \param cellSize The world-space size of a single cell. Defaults to 1.
     */
-    public GridManager(int width, int height)
+    public GridManager(int width, int height, Vector3 origin, float cellSize = 1f)
     {
         grid = new Grid(width, height);
+        this.origin = origin;
+        this.cellSize = cellSize;
     }
 
     /**
@@ -287,5 +267,40 @@ public class GridManager : IGridManager
                 };
             }
         return new Vector2Int(-1, -1);
+    }
+
+    /**
+     * \brief Converts a grid coordinate into its corresponding world-space position (the center of the cell).
+     * \param x The X coordinate of the cell.
+     * \param y The Y coordinate of the cell.
+     * \return The world-space position of the center of that cell.
+    */
+    public Vector3 GetWorldPositionByCell(int x, int y)
+    {
+        return origin + new Vector3(x * cellSize, 0, y * cellSize);
+    }
+
+    /**
+     * \brief Converts a grid coordinate of a Units objectID into its corresponding world-space position (the center of the cell).
+     * \param objectID The id of the Units we are looking for.
+     * \return The world-space position of the center of that cell.
+    */
+    public Vector3 GetWorldPositionByUnitID(int objectID)
+    {
+        Vector2Int vector = GetUnitPosition(objectID);
+
+        return origin + new Vector3(vector.x * cellSize, 0, vector.y * cellSize);
+    }
+
+    /**
+     * \brief Converts a grid coordinate of an Obstacles objectID into its corresponding world-space position (the center of the cell).
+     * \param objectID The id of the Units we are looking for.
+     * \return The world-space position of the center of that cell.
+    */
+    public Vector3 GetWorldPositionByObstacleID(int objectID)
+    {
+        Vector2Int vector = GetObstaclePosition(objectID);
+
+        return origin + new Vector3(vector.x * cellSize, 0, vector.y * cellSize);
     }
 }

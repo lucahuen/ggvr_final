@@ -24,9 +24,6 @@ public class GridView : MonoBehaviour
     private GridManager gridManager;
     private TileView[,] tiles;
 
-    private Vector3 origin;
-    private float cellSize;
-
     private Vector2Int? selectedCell;
 
     /**
@@ -37,26 +34,23 @@ public class GridView : MonoBehaviour
     {
         if (testMode)
         {
-            var testManager = new GridManager(testWidth, testHeight);
-            Init(testManager, testOrigin, testCellSize);
+            var testManager = new GridManager(testWidth, testHeight, testOrigin, testCellSize);
+            Init(testManager);
         }
     }
 
     /**
-     * \brief Initializes the view with a grid manager, world origin, and cell size, builds the visuals,
-     *        and subscribes to the manager's events so future logic changes update the view automatically.
+     * \brief Initializes the view with a grid manager, builds the visuals, and subscribes to the
+     *        manager's events so future logic changes update the view automatically. World origin
+     *        and cell size are read directly from the manager.
      * \param manager The GridManager whose data this view will represent.
-     * \param origin The world-space position corresponding to cell (0, 0).
-     * \param cellSize The world-space size of a single cell. Defaults to 1.
     */
-    public void Init(GridManager manager, Vector3 origin, float cellSize = 1f)
+    public void Init(GridManager manager)
     {
         if (gridManager != null)
             Unsubscribe(gridManager);
 
         gridManager = manager;
-        this.origin = origin;
-        this.cellSize = cellSize;
 
         Subscribe(gridManager);
         BuildVisuals();
@@ -87,6 +81,7 @@ public class GridView : MonoBehaviour
     /**
      * \brief Destroys any existing tile instances and instantiates a fresh TileView for every cell
      *        in the grid, positioning, scaling, and initializing each one based on its CellType.
+     *        World positions are taken directly from the GridManager.
     */
     private void BuildVisuals()
     {
@@ -98,6 +93,7 @@ public class GridView : MonoBehaviour
 
         int w = gridManager.Width;
         int h = gridManager.Height;
+        float cellSize = gridManager.CellSize;
         tiles = new TileView[w, h];
 
         for (int x = 0; x < w; x++)
@@ -105,7 +101,7 @@ public class GridView : MonoBehaviour
         {
             CellType cellType = gridManager.GetCellType(x, y);
             Vector2Int pos = new Vector2Int(x, y);
-            Vector3 worldPos = GridToWorld(pos);
+            Vector3 worldPos = gridManager.GetWorldPosition(x, y);
 
             TileView tile = Instantiate(tilePrefab, worldPos, Quaternion.identity, transform);
             tile.transform.localScale = new Vector3(cellSize, tile.transform.localScale.y, cellSize);
@@ -118,17 +114,7 @@ public class GridView : MonoBehaviour
         }
 
         if (testMode)
-            Debug.Log($"[GridView] Grid built: {w}x{h}, cellSize={cellSize}, origin={origin}");
-    }
-
-    /**
-     * \brief Converts a grid coordinate into its corresponding world-space position.
-     * \param pos The grid coordinate to convert.
-     * \return The world-space position of that cell.
-    */
-    public Vector3 GridToWorld(Vector2Int pos)
-    {
-        return origin + new Vector3(pos.x * cellSize, 0, pos.y * cellSize);
+            Debug.Log($"[GridView] Grid built: {w}x{h}, cellSize={cellSize}, origin={gridManager.Origin}");
     }
 
     /**

@@ -5,6 +5,8 @@ public interface IGridManager
 {
     int Width { get; }
     int Height { get; }
+    Vector3 Origin { get; }
+    float CellSize { get; }
 
     event Action OnGridChanged;
     event Action OnGridCleared;
@@ -35,4 +37,8 @@ public interface IGridManager
     int UnitOnCell(int x, int y);
     Vector2Int GetUnitPosition(int objectID);
     Vector2Int GetObstaclePosition(int objectID);
+
+    Vector3 GetWorldPositionByCell(int x, int y);
+    Vector3 GetWorldPositionByUnitID(int objectID);
+    Vector3 GetWorldPositionByObstacleID(int objectID);
 }
