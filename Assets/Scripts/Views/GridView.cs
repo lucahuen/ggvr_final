@@ -32,6 +32,9 @@ public class GridView : MonoBehaviour
     */
     private void Start()
     {
+        // Prevent overwriting if MockGameManager already initialized the view during an earlier phase
+        if (gridManager != null) return;
+
         if (testMode)
         {
             var testManager = new GridManager(testWidth, testHeight, testOrigin, testCellSize);
@@ -85,6 +88,7 @@ public class GridView : MonoBehaviour
     */
     private void BuildVisuals()
     {
+        Debug.LogWarning("Inside Building");
         if (tiles != null)
         {
             foreach (var t in tiles)
@@ -93,6 +97,7 @@ public class GridView : MonoBehaviour
 
         int w = gridManager.Width;
         int h = gridManager.Height;
+        Debug.LogWarning(w + " AND " + h);
         float cellSize = gridManager.CellSize;
         tiles = new TileView[w, h];
 
