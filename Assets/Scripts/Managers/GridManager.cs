@@ -25,6 +25,7 @@ public class GridManager : IGridManager
     public event Action<int> OnUnitRemoved;
 
     public event Action<int, Vector2Int> OnObstacleInserted;
+    public event Action<int, Vector2Int> OnObstacleMoved;
     public event Action<int> OnObstacleRemoved;
 
     /**
@@ -46,9 +47,11 @@ public class GridManager : IGridManager
      * \param width The new width of the grid.
      * \param height The new height of the grid.
     */
-    public void ChangeGrid(int width, int height)
+    public void ChangeGrid(int width, int height, Vector3 origin, float cellSize = 1f)
     {
         grid = new Grid(width, height);
+        this.origin = origin;
+        this.cellSize = cellSize;
         OnGridChanged?.Invoke();
     }
 
@@ -186,6 +189,42 @@ public class GridManager : IGridManager
 
         OnObstacleRemoved?.Invoke(objectID);
     }
+
+    /**
+     * \brief Moves an obstacle to a new position in the grid.
+     * \param objectID The ID of the obstacle to be moved.
+     * \param newX The new X coordinate of the cell where the unit will be placed.
+     * \param newY The new Y coordinate of the cell where the unit will be placed.
+    */
+    public void MoveObstacleByID(int objectID, int newX, int newY)
+    {
+        if (grid.InBounds(newX, newY) && isCellAvailable(newX, newY))
+        {
+            ClearObstacleFromGrid(objectID);
+            grid.GetCell(newX, newY).objectID = objectID;
+            grid.GetCell(newX, newY).cellType = CellType.Obstacle;
+            OnObstacleMoved?.Invoke(objectID, new Vector2Int(newX, newY));
+        }
+    }
+
+    /**
+     * \brief Internal helper that clears a unit's objectID from whichever traversable cell it occupies,
+     *        without firing OnUnitRemoved. Used by both RemoveUnitByID and MoveUnitByID.
+     * \param objectID The ID of the unit to clear from the grid.
+    */
+    private void ClearObstacleFromGrid(int objectID)
+    {
+        for (int x = 0; x < grid.Width; x++)
+            for (int y = 0; y < grid.Height; y++)
+            {
+                Cell cell = grid.GetCell(x, y);
+                if (cell.cellType == CellType.Obstacle && cell.objectID == objectID)
+                    cell.objectID = -1;
+            }
+    }
+
+
+    
 
     /**
      * \brief Checks if a cell is available for traversal (i.e., it is traversable and has no object).
