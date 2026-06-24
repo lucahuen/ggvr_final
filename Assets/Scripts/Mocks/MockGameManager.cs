@@ -2,6 +2,7 @@ using UnityEngine;
 
 /**
  * \brief Owns the GridManager, initializes the GridView, and reacts to cell selection events.
+ *        Not the actual GameManager but a preview of how to use the GridManager   
 */
 public class MockGameManager : MonoBehaviour
 {

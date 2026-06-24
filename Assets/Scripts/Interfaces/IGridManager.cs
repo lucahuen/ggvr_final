@@ -17,13 +17,15 @@ public interface IGridManager
     event Action<int> OnUnitRemoved;
 
     event Action<int, Vector2Int> OnObstacleInserted;
+    event Action<int, Vector2Int> OnObstacleMoved;
     event Action<int> OnObstacleRemoved;
 
-    void ChangeGrid(int width, int height);
+    void ChangeGrid(int width, int height, Vector3 origin, float cellSize = 1f);
     void ClearGrid();
     void BlockCell(int x, int y);
 
     void InsertObstacle(int x, int y, int objectID);
+    public void MoveObstacleByID(int objectID, int newX, int newY);
     void RemoveObstacleByID(int objectID); 
     
     void InsertUnit(int x, int y, int objectID);
