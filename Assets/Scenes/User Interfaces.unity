@@ -138,7 +138,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &390643050
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1296,7 +1296,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 5ed0d2292d0e45b4cb8d383137de813c, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 0.392}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -1379,7 +1379,7 @@ Transform:
   m_GameObject: {fileID: 1426513766}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 2, z: 0}
+  m_LocalPosition: {x: 0, y: 1, z: 1.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1398,11 +1398,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1ce1fca7ec7e424a8c4b92b81f5a3d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  fullHeartPrefab: {fileID: 0}
-  emptyHeartPrefab: {fileID: 0}
-  container: {fileID: 0}
+  fullHeartPrefab: {fileID: 9214786955291071061, guid: 7211e3c5d151cc949bf38c00994d97bd, type: 3}
+  emptyHeartPrefab: {fileID: 1883716194446296022, guid: 86e861f3154581e41926c7b873877221, type: 3}
+  container: {fileID: 679327426}
   maxLives: 3
-  currentLives: 3
+  currentLives: 2
 --- !u!1 &1594865992
 GameObject:
   m_ObjectHideFlags: 0
