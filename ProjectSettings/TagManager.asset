@@ -19,6 +19,10 @@ TagManager:
   - QDSUIToggleButton
   - QDSUITextSecondaryColor
   - SamplesInfoPanel
+  - QDSUIPrimaryButton
+  - QDSUITextInvertedColor
+  - QDSUITextSecondaryInvertedColor
+  - QDSUIBackplate
   layers:
   - Default
   - TransparentFX
@@ -26,8 +30,8 @@ TagManager:
   - Environment
   - Water
   - UI
-  - 
-  - 
+  - SpellTarget
+  - Enemy
   - 
   - 
   - 
