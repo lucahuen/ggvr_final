@@ -8,9 +8,18 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/AllAssetsTogether.unity
     guid: 99c9720ab356a0642a771bea13969a05
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Demo Scene + Locomotion.unity
     guid: d89c2b0db4153fd4ea929748937ab8ed
+  - enabled: 1
+    path: Assets/Scenes/Test.unity
+    guid: b7debc484114be144b0d71da28ab0bfa
+  - enabled: 0
+    path: "Assets/Samples/Meta XR Interaction \u200BSDK/203.0.0/Example Scenes/PoseExamples.unity"
+    guid: 4fe358b21fe17764db89a9ab9f202327
+  - enabled: 0
+    path: Assets/Scenes/User Interfaces.unity
+    guid: ecdedd2f38197b34b8552e8b666be379
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 0b1f8e11563e1bf409609e557ca90431, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
