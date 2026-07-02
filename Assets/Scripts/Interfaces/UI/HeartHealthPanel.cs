@@ -23,6 +23,7 @@ namespace Interfaces.UI
         [SerializeField] private float beatScale = 1.3f;
 
         private List<HeartIcon> hearts = new();
+        private readonly Dictionary<HeartIcon, Coroutine> activeAnimations = new();
         private int currentHearts;
 
         private void Start()
@@ -33,7 +34,6 @@ namespace Interfaces.UI
 
         private void SpawnHeartsInRing()
         {
-            // Alte Herzen aufräumen
             foreach (var heart in hearts.Where(heart => heart != null))
             {
                 Destroy(heart.gameObject);
@@ -41,7 +41,6 @@ namespace Interfaces.UI
 
             hearts.Clear();
 
-            // Herzen gleichmäßig im Ring verteilen
             for (var i = 0; i < maxHearts; i++)
             {
                 var angle = (360f / maxHearts) * i - 90f; // Start oben
@@ -57,7 +56,6 @@ namespace Interfaces.UI
                 heartObj.transform.localPosition = localPos;
                 heartObj.transform.localScale = Vector3.one * heartSize;
 
-                // Herz zum Zentrum ausrichten
                 heartObj.transform.localRotation = Quaternion.Euler(0, 0, angle + 90f);
 
                 var heartIcon = heartObj.GetComponent<HeartIcon>();
@@ -87,7 +85,7 @@ namespace Interfaces.UI
             var lostIndex = currentHearts - 1;
             currentHearts--;
 
-            StartCoroutine(HeartLoseAnimation(lostIndex));
+            StartAnimation(hearts[lostIndex], HeartLoseAnimation(lostIndex));
             UpdateHeartDisplay(currentHearts + 1);
         }
 
@@ -99,7 +97,7 @@ namespace Interfaces.UI
             var gainedIndex = currentHearts - 1;
 
             hearts[gainedIndex].SetFull(true);
-            StartCoroutine(HeartBeatAnimation(hearts[gainedIndex]));
+            StartAnimation(hearts[gainedIndex], HeartBeatAnimation(hearts[gainedIndex]));
         }
 
         public void SetMaxHearts(int newMaxHearts)
@@ -108,7 +106,7 @@ namespace Interfaces.UI
             currentHearts = Mathf.Min(currentHearts, this.maxHearts);
             SpawnHeartsInRing();
         }
-        
+
 
         private void UpdateHeartDisplay(int previousHearts)
         {
@@ -119,14 +117,24 @@ namespace Interfaces.UI
             }
         }
 
+        private void StartAnimation(HeartIcon heart, IEnumerator heartAnimation)
+        {
+            if (activeAnimations.TryGetValue(heart, out var existing) && existing != null)
+            {
+                StopCoroutine(existing);
+                heart.MeshTransform.localScale = heart.OriginalScale;
+            }
+
+            activeAnimations[heart] = StartCoroutine(heartAnimation);
+        }
+
         private IEnumerator HeartLoseAnimation(int index)
         {
             if (index >= hearts.Count) yield break;
 
             var heart = hearts[index];
-
             var animTransform = heart.MeshTransform;
-            var originalScale = animTransform.localScale;
+            var originalScale = heart.OriginalScale;
             var elapsed = 0f;
 
             while (elapsed < beatDuration)
@@ -140,12 +148,13 @@ namespace Interfaces.UI
 
             heart.SetFull(false);
             animTransform.localScale = originalScale;
+            activeAnimations.Remove(heart);
         }
 
         private IEnumerator HeartBeatAnimation(HeartIcon heart)
         {
             var animTransform = heart.MeshTransform;
-            var originalScale = animTransform.localScale;
+            var originalScale = heart.OriginalScale;
             var elapsed = 0f;
 
             while (elapsed < beatDuration)
@@ -157,6 +166,7 @@ namespace Interfaces.UI
             }
 
             animTransform.localScale = originalScale;
+            activeAnimations.Remove(heart);
         }
 
         protected override void OnShow()

@@ -4,69 +4,70 @@ namespace Interfaces.UI
 {
     public class HeartIcon : MonoBehaviour
     {
-        [Header("Referenzen")]
-        [SerializeField] private Renderer _renderer;        // Manuell im Inspector zuweisen
-        [SerializeField] private Transform _meshTransform;  // Für Animationen
+        [Header("Referenzen")] [SerializeField]
+        private Renderer heartRenderer;
 
-        private Color _fullColor;
-        private Color _emptyColor;
-        private bool _isFull;
+        [SerializeField] private Transform meshTransform;
+
+        private Color fullColor;
+        private Color emptyColor;
+        private bool isFull;
+        private Vector3 originalScale;
+
 
         private void Awake()
         {
-            // Automatisch suchen falls nicht im Inspector gesetzt
-            if (_renderer == null)
+            if (heartRenderer == null)
             {
-                // Erst auf diesem GameObject suchen
-                _renderer = GetComponent<Renderer>();
+                heartRenderer = GetComponent<Renderer>();
             }
 
-            if (_renderer == null)
+            if (heartRenderer == null)
             {
-                // Dann in Kindern suchen
-                _renderer = GetComponentInChildren<Renderer>();
+                heartRenderer = GetComponentInChildren<Renderer>();
             }
 
-            if (_renderer == null)
+            if (heartRenderer == null)
             {
                 Debug.LogError($"[HeartIcon] Kein Renderer gefunden auf '{gameObject.name}' " +
                                $"oder seinen Kindern!");
             }
 
-            // MeshTransform für Animationen
-            if (_meshTransform == null && _renderer != null)
+            if (meshTransform == null && heartRenderer != null)
             {
-                _meshTransform = _renderer.transform;
+                meshTransform = heartRenderer.transform;
             }
+
+            originalScale = meshTransform.localScale;
         }
 
-        public void Initialize(Color fullColor, Color emptyColor)
+        public void Initialize(Color full, Color empty)
         {
-            _fullColor = fullColor;
-            _emptyColor = emptyColor;
+            fullColor = full;
+            emptyColor = empty;
 
-            // Material instanzieren damit Farben unabhängig sind
-            if (_renderer != null)
+            if (heartRenderer != null)
             {
-                _renderer.material = new Material(_renderer.material);
+                heartRenderer.material = new Material(heartRenderer.material);
             }
         }
 
         public void SetFull(bool full)
         {
-            _isFull = full;
+            isFull = full;
 
-            if (_renderer != null)
+            if (heartRenderer != null)
             {
-                _renderer.material.color = full ? _fullColor : _emptyColor;
+                heartRenderer.material.color = full ? fullColor : emptyColor;
             }
         }
 
-        public bool IsFull => _isFull;
+        public bool IsFull => isFull;
 
-        // Für Animationen im HeartHealthPanel
-        public Transform MeshTransform => _meshTransform != null 
-            ? _meshTransform 
+        public Vector3 OriginalScale => originalScale;
+
+        public Transform MeshTransform => meshTransform != null
+            ? meshTransform
             : transform;
     }
 }
