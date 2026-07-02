@@ -1,33 +1,58 @@
-﻿using Interfaces.UI;
-using UnityEngine;
+﻿using UnityEngine;
+using UnityEngine.InputSystem;
 
-public class WristMenuTester : MonoBehaviour
+namespace Interfaces.UI
 {
-    private HeartHealthPanel _healthPanel;
-
-    private void Start()
+    public class WristMenuTester : MonoBehaviour
     {
-        _healthPanel = WristMenuManager.Instance
-            .GetPanel<HeartHealthPanel>("health");
-    }
+        private HeartHealthPanel _healthPanel;
+        private bool _isReady = false;
 
-    private void Update()
-    {
-        // Tastatur zum Testen
-        if (Input.GetKeyDown(KeyCode.Alpha1))
+        private void Start()
         {
-            _healthPanel.LoseHeart();
-            Debug.Log("Herz verloren!");
+            var manager = WristMenuManager.Instance;
+
+            if (manager.IsInitialized)
+            {
+                // Manager war schon fertig (z. B. bei Script Execution Order)
+                Initialize();
+            }
+            else
+            {
+                manager.OnInitialized += Initialize;
+            }
         }
 
-        if (Input.GetKeyDown(KeyCode.Alpha2))
+        private void Initialize()
         {
-            _healthPanel.GainHeart();
-            Debug.Log("Herz gewonnen!");
+            _healthPanel = WristMenuManager.Instance.GetPanel<HeartHealthPanel>("health");
+            _isReady = true;
         }
 
-        if (!Input.GetKeyDown(KeyCode.Alpha3)) return;
-        _healthPanel.SetHealth(3);
-        Debug.Log("Leben auf 3 gesetzt!");
+        private void OnDestroy()
+        {
+            if (WristMenuManager.Instance != null)
+                WristMenuManager.Instance.OnInitialized -= Initialize;
+        }
+
+        private void Update()
+        {
+            // Tastatur zum Testen
+            if (Keyboard.current != null && Keyboard.current[Key.Digit1].wasPressedThisFrame)
+            {
+                _healthPanel.LoseHeart();
+                Debug.Log("Herz verloren!");
+            }
+
+            if (Keyboard.current != null && Keyboard.current[Key.Digit2].wasPressedThisFrame)
+            {
+                _healthPanel.GainHeart();
+                Debug.Log("Herz gewonnen!");
+            }
+
+            if (Keyboard.current == null || !Keyboard.current[Key.Digit3].wasPressedThisFrame) return;
+            _healthPanel.SetHealth(3);
+            Debug.Log("Leben auf 3 gesetzt!");
+        }
     }
 }

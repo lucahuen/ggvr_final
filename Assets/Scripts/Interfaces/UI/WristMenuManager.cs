@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -8,11 +9,14 @@ namespace Interfaces.UI
     {
         public static WristMenuManager Instance { get; private set; }
 
-        [Header("Panel Container")]
-        [SerializeField] private Transform panelContainer;
+        public event Action OnInitialized;
+        public bool IsInitialized { get; private set; } = false;
 
-        [Header("Start Panel")]
-        [SerializeField] private string defaultPanelId = "health"; // ← Im Inspector setzen!
+        [Header("Panel Container")] [SerializeField]
+        private Transform panelContainer;
+
+        [Header("Start Panel")] [SerializeField]
+        private string defaultPanelId = "health";
 
         private readonly Dictionary<string, WristMenuPanel> panelsDict = new();
         private WristMenuPanel activePanel;
@@ -24,21 +28,25 @@ namespace Interfaces.UI
                 Destroy(gameObject);
                 return;
             }
+
             Instance = this;
         }
 
         private void Start()
         {
-            // DEBUG: Alle gefundenen Panels ausgeben
             var allPanels = GetComponentsInChildren<WristMenuPanel>(true);
             Debug.Log($"Gefundene Panels: {allPanels.Length}");
-    
+
             foreach (var p in allPanels)
             {
-                Debug.Log($"Panel: {p.gameObject.name} | ID: '{p.PanelId}'");
+                Debug.Log($"[WristMenuManager] Panel: {p.gameObject.name} | ID: '{p.PanelId}'");
             }
+
             RegisterAllPanels();
             ShowDefaultPanel();
+            
+            IsInitialized = true;
+            OnInitialized?.Invoke();
         }
 
         private void RegisterAllPanels()
@@ -67,16 +75,14 @@ namespace Interfaces.UI
                 return;
             }
 
-            // Versuche das definierte Standard-Panel zu öffnen
             if (!string.IsNullOrEmpty(defaultPanelId) && panelsDict.ContainsKey(defaultPanelId))
             {
                 ShowPanel(defaultPanelId);
                 return;
             }
 
-            // Fallback: Erstes verfügbares Panel nehmen
             var firstKey = panelsDict.Keys.First();
-            
+
             if (!string.IsNullOrEmpty(firstKey))
             {
                 Debug.Log($"[WristMenuManager] Standard-Panel nicht gefunden, " +
@@ -91,14 +97,12 @@ namespace Interfaces.UI
 
         private void RegisterPanel(WristMenuPanel panel)
         {
-            // Null Check
             if (panel == null)
             {
                 Debug.LogError("[WristMenuManager] Panel ist null!");
                 return;
             }
 
-            // Panel ID Check
             if (string.IsNullOrEmpty(panel.PanelId))
             {
                 Debug.LogError($"[WristMenuManager] Panel '{panel.gameObject.name}' " +
@@ -106,7 +110,6 @@ namespace Interfaces.UI
                 return;
             }
 
-            // Doppelte ID Check
             if (panelsDict.ContainsKey(panel.PanelId))
             {
                 Debug.LogWarning($"[WristMenuManager] Panel mit ID '{panel.PanelId}' " +
@@ -121,14 +124,12 @@ namespace Interfaces.UI
 
         private void ShowPanel(string panelId)
         {
-            // Null Check
             if (string.IsNullOrEmpty(panelId))
             {
                 Debug.LogError("[WristMenuManager] ShowPanel: panelId ist null oder leer!");
                 return;
             }
 
-            // Panel existiert?
             if (!panelsDict.TryGetValue(panelId, out var panel))
             {
                 Debug.LogError($"[WristMenuManager] Panel '{panelId}' nicht gefunden! " +
@@ -148,6 +149,8 @@ namespace Interfaces.UI
                 Debug.LogError("[WristMenuManager] GetPanel: panelId ist null oder leer!");
                 return null;
             }
+
+            Debug.Log($"[WristMenuManager] GetPanel: '{panelId}'");
 
             if (panelsDict.TryGetValue(panelId, out var panel))
                 return panel as T;

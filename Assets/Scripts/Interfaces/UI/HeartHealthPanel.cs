@@ -87,7 +87,6 @@ namespace Interfaces.UI
             var lostIndex = currentHearts - 1;
             currentHearts--;
 
-            // Animation für verlorenes Herz
             StartCoroutine(HeartLoseAnimation(lostIndex));
             UpdateHeartDisplay(currentHearts + 1);
         }
@@ -109,8 +108,7 @@ namespace Interfaces.UI
             currentHearts = Mathf.Min(currentHearts, this.maxHearts);
             SpawnHeartsInRing();
         }
-
-        // ============ Private Helpers ============
+        
 
         private void UpdateHeartDisplay(int previousHearts)
         {
@@ -127,7 +125,6 @@ namespace Interfaces.UI
 
             var heart = hearts[index];
 
-            // ✅ MeshTransform statt transform für Animation nutzen
             var animTransform = heart.MeshTransform;
             var originalScale = animTransform.localScale;
             var elapsed = 0f;
