@@ -8,6 +8,7 @@ using UnityEngine;
 public class Enemy : MonoBehaviour, IEnemy
 {
 	[SerializeField] private string enemyName;
+	[SerializeField] private int enemyID;
 	[SerializeField] private ElementType element;
 	[SerializeField] private float maxHealth = 1f;
 	[SerializeField] private float currentHealth;
@@ -17,6 +18,7 @@ public class Enemy : MonoBehaviour, IEnemy
 	[SerializeField] private AttackType attackType;
 
 	public string EnemyName => enemyName;
+	public int EnemeyID => enemyID;
 	public ElementType Element => element;
 	public float MaxHealth => maxHealth;
 	public float CurrentHealth => currentHealth;
@@ -25,16 +27,38 @@ public class Enemy : MonoBehaviour, IEnemy
 	public float MovementSpeed => movementSpeed;
 	public AttackType AttackType => attackType;
 
-	private void Awake()
-	{
-		Initialize();
-	}
+    /**
+     * \brief Fired once when the enemy's health reaches zero, passing this Enemy instance.
+    */
+    public event Action<Enemy> OnDeath;
 
-	public void Initialize()
-	{
-		maxHealth = Mathf.Max(0f, maxHealth);
-		currentHealth = maxHealth;
-	}
+    /**
+     * \brief Initializes the enemy's stats at runtime. Called by EnemySpawner after instantiation,
+     *        overriding any Inspector-set values.
+     * \param enemyName Display name of the enemy.
+     * \param enemyID ID of the enemy.	 
+     * \param element The element type of this enemy.
+     * \param maxHealth Maximum health value.
+     * \param baseDamage Base damage dealt per attack.
+     * \param attackRange Range at which the enemy can attack.
+     * \param movementSpeed Movement speed of the enemy.
+     * \param attackType The attack pattern used by this enemy.
+    */
+    public void Initialize(string enemyName, int enemyID, ElementType element, float maxHealth,
+                           float baseDamage, float attackRange, float movementSpeed,
+                           AttackType attackType)
+    {
+        this.enemyName = enemyName;
+		this.enemyID = enemyID;
+        this.element = element;
+        this.maxHealth = Mathf.Max(0f, maxHealth);
+        this.baseDamage = baseDamage;
+        this.attackRange = attackRange;
+        this.movementSpeed = movementSpeed;
+        this.attackType = attackType;
+
+        currentHealth = this.maxHealth;
+    }
 
 	public void TakeDamage(float amount, ElementType attackerElement)
 	{

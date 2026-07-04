@@ -1,51 +1,57 @@
+using System.Collections.Generic;
 using UnityEngine;
-using System;
 
 /**
- * \brief Coordinates enemy attacks for the current enemy turn.
- */
+ * \brief Tracks all currently active enemies and coordinates their attacks during the enemy turn.
+*/
 public class EnemyManager : MonoBehaviour, IEnemyManager
 {
-	[SerializeField] private MonoBehaviour[] enemies;
-	[SerializeField] private GameManager gameManager;
+    [SerializeField] private GameManager gameManager;
 
-	/**
-	 * \brief Start every configured enemy attack and finish the turn once all are complete.
-	 */
-	public void playTurn()
-	{
-		Debug.Log("[EnemyManager] playTurn called");
+    private List<IEnemy> activeEnemies = new List<IEnemy>();
 
-		if (enemies == null || enemies.Length == 0)
-		{
-			gameManager?.EndEnemyTurn();
-			return;
-		}
+    /**
+     * \brief Registers a newly spawned enemy as active. Called by WaveManager after spawning.
+     * \param enemy The enemy to register.
+    */
+    public void RegisterEnemy(IEnemy enemy)
+    {
+        if (!activeEnemies.Contains(enemy))
+            activeEnemies.Add(enemy);
+    }
 
-		int remainingEnemies = 0;
-		foreach (MonoBehaviour enemyComponent in enemies)
-		{
-			if (enemyComponent is IEnemy enemy)
-			{
-				remainingEnemies++;
-				enemy.attack(() =>
-				{
-					remainingEnemies--;
-					if (remainingEnemies <= 0)
-					{
-						gameManager?.EndEnemyTurn();
-					}
-				});
-			}
-			else if (enemyComponent != null)
-			{
-				Debug.LogWarning($"[EnemyManager] {enemyComponent.name} does not implement IEnemy");
-			}
-		}
+    /**
+     * \brief Unregisters a dead enemy. Called when an enemy's OnDeath event fires.
+     * \param enemy The enemy to unregister.
+    */
+    public void UnregisterEnemy(IEnemy enemy)
+    {
+        activeEnemies.Remove(enemy);
+    }
 
-		if (remainingEnemies == 0)
-		{
-			gameManager?.EndEnemyTurn();
-		}
-	}
+    /**
+     * \brief Start every active enemy's attack and finish the turn once all are complete.
+    */
+    public void playTurn()
+    {
+        Debug.Log("[EnemyManager] playTurn called");
+
+        if (activeEnemies == null || activeEnemies.Count == 0)
+        {
+            gameManager?.EndEnemyTurn();
+            return;
+        }
+
+        int remaining = activeEnemies.Count;
+
+        foreach (IEnemy enemy in activeEnemies)
+        {
+            enemy.attack(() =>
+            {
+                remaining--;
+                if (remaining <= 0)
+                    gameManager?.EndEnemyTurn();
+            });
+        }
+    }
 }
