@@ -11,6 +11,7 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private EnemyTypeEntry[] enemyTypes;
 
     private Dictionary<EnemyType, Dictionary<ElementType, GameObject>> prefabLookup;
+    private int nextEnemyID = 0;
 
     /**
      * \brief Fired when an enemy is successfully spawned, passing the created Enemy instance.
@@ -35,8 +36,8 @@ public class EnemySpawner : MonoBehaviour
     }
 
     /**
-     * \brief Instantiates and initializes an enemy of the given type and element at the given world position.
-     *        Fires OnEnemySpawned if successful.
+     * \brief Instantiates an enemy of the given type and element at the given world position,
+     *        assigning it a unique ID. Fires OnEnemySpawned if successful.
      * \param enemyType The enemy type to spawn.
      * \param element The element variant to spawn.
      * \param worldPosition The world-space position to spawn the enemy at.
@@ -65,6 +66,10 @@ public class EnemySpawner : MonoBehaviour
             Destroy(go);
             return null;
         }
+
+        enemy.Initialize(enemy.EnemyName, nextEnemyID, enemy.Element, enemy.MaxHealth,
+                         enemy.BaseDamage, enemy.AttackRange, enemy.MovementSpeed, enemy.AttackType);
+        nextEnemyID++;
 
         OnEnemySpawned?.Invoke(enemy);
         return enemy;
