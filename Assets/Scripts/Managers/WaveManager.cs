@@ -93,7 +93,6 @@ public class WaveManager : MonoBehaviour
             for (int i = 0; i < entry.count; i++)
             {
                 SpawnEnemy(entry.enemyType, entry.element);
-                livingEnemies++;
             }
         }
 
