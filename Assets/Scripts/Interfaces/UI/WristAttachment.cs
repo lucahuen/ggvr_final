@@ -4,6 +4,10 @@ using UnityEngine;
 
 namespace Interfaces.UI
 {
+    /// <summary>
+    /// Represents an attachment point for objects or components on a wrist-related interface in Unity.
+    /// This class can be used to manage, anchor, or interact with elements associated with the wrist in a UI or gameplay context.
+    /// </summary>
     public class WristAttachment : MonoBehaviour
     {
         [Header("Hand Tracking")] [SerializeField]

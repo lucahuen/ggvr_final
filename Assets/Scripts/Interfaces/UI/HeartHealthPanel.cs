@@ -5,6 +5,13 @@ using UnityEngine;
 
 namespace Interfaces.UI
 {
+    /// <summary>
+    /// Represents a UI panel for monitoring and managing the player's heart-based health system.
+    /// </summary>
+    /// <remarks>
+    /// This class extends the functionality of the WristMenuPanel to provide methods for modifying
+    /// and animating the player's heart health.
+    /// </remarks>
     public class HeartHealthPanel : WristMenuPanel
     {
         [Header("Heart Settings")] [SerializeField]

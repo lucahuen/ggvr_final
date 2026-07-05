@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace Interfaces.UI
 {
+    /// <summary>
+    /// Manages the functionality and navigation of wrist menu panels in the user interface.
+    /// </summary>
     public class WristMenuManager : MonoBehaviour
     {
         public static WristMenuManager Instance { get; private set; }

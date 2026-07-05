@@ -3,6 +3,14 @@ using UnityEngine;
 
 namespace Interfaces.UI
 {
+    /// <summary>
+    /// Represents a dummy panel in the user interface system.
+    /// </summary>
+    /// <remarks>
+    /// This class inherits from <c>WristMenuPanel</c> and serves as a placeholder or
+    /// default implementation of a wrist menu panel in the UI.
+    /// It can be extended or used as-is depending on the application's requirements.
+    /// </remarks>
     public class DummyPanel : WristMenuPanel
     {
         [Header("Ring Text Settings")] [SerializeField]

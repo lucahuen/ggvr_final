@@ -2,6 +2,9 @@
 
 namespace Interfaces.UI
 {
+    /// <summary>
+    /// Represents a heart-shaped icon that can visually indicate a full or empty state.
+    /// </summary>
     public class HeartIcon : MonoBehaviour
     {
         [Header("References")] [SerializeField]
