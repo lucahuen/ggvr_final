@@ -9,10 +9,6 @@ using UnityEngine;
 */
 public class WaveManager : MonoBehaviour
 {
-    // -------------------------------------------------------------------------
-    // State machine
-    // -------------------------------------------------------------------------
-
     private enum WaveState
     {
         Idle,
@@ -24,17 +20,9 @@ public class WaveManager : MonoBehaviour
 
     private WaveState state = WaveState.Idle;
 
-    // -------------------------------------------------------------------------
-    // Dependencies
-    // -------------------------------------------------------------------------
-
     [SerializeField] private WaveData[] waves;
     [SerializeField] private EnemySpawner enemySpawner;
     [SerializeField] private EnemyManager enemyManager;
-
-    // -------------------------------------------------------------------------
-    // Events
-    // -------------------------------------------------------------------------
 
     /**
      * \brief Fired when a new wave starts, passing the wave index (0-based).
@@ -147,19 +135,16 @@ public class WaveManager : MonoBehaviour
         StartCoroutine(RunWave(currentWaveIndex));
     }
 
-    // -------------------------------------------------------------------------
-    // Spawning
-    // -------------------------------------------------------------------------
-
     /**
      * \brief Requests a spawn from EnemySpawner, subscribes to the enemy's OnDeath event,
      *        and registers the enemy with EnemyManager.
-     * \param enemyType The enemy type identifier.
+     * \param enemyType The enemy type to spawn.
      * \param element The element variant to spawn.
     */
     private void SpawnEnemy(EnemyType enemyType, ElementType element)
     {
         // TODO: get world position from GridManager once spawn positions are defined
+        // e.g. Vector3 pos = gridManager.GetWorldPositionByCell(spawnX, spawnY);
         Vector3 spawnPos = Vector3.zero;
 
         Enemy enemy = enemySpawner.Spawn(enemyType, element, spawnPos);
@@ -168,7 +153,9 @@ public class WaveManager : MonoBehaviour
 
         enemy.OnDeath += HandleEnemyDied;
         enemyManager.RegisterEnemy(enemy);
+        livingEnemies++;
     }
+
     /**
      * \brief Handles an enemy's death event: unsubscribes, unregisters from EnemyManager,
      *        and notifies the wave counter.
