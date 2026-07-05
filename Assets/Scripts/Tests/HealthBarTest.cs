@@ -15,7 +15,10 @@ public class HealthBarTest : MonoBehaviour
         while (true)
         {
             float randomPercent = Random.Range(0f, 1f);
+
+
             healthBar.SetPercent(randomPercent);
+
 
             yield return new WaitForSeconds(1f);
         }
