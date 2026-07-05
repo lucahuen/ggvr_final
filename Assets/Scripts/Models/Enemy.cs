@@ -18,7 +18,7 @@ public class Enemy : MonoBehaviour, IEnemy
 	[SerializeField] private AttackType attackType;
 
 	public string EnemyName => enemyName;
-	public int EnemeyID => enemyID;
+	public int EnemyID => enemyID;
 	public ElementType Element => element;
 	public float MaxHealth => maxHealth;
 	public float CurrentHealth => currentHealth;
@@ -67,6 +67,9 @@ public class Enemy : MonoBehaviour, IEnemy
 
 		float damage = amount * ElementEffectiveness.getEffectiveness(attackerElement, element);
 		currentHealth = Mathf.Max(0f, currentHealth - damage);
+
+		if (IsDead())
+			OnDeath?.Invoke(this);	
 	}
 
 	public bool IsDead()

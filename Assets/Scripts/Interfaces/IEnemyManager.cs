@@ -1,10 +1,10 @@
 /**
- * \brief Defines the enemy turn contract.
- */
+ * \brief Defines the contract for enemy turn coordination and active enemy tracking.
+*/
 public interface IEnemyManager
 {
-    /** \brief Start the enemy turn. */
     void playTurn();
     void RegisterEnemy(IEnemy enemy);
     void UnregisterEnemy(IEnemy enemy);
+    IEnemy GetEnemyByID(int id);
 }

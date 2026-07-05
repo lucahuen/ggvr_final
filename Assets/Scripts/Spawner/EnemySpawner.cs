@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /**
@@ -9,7 +10,7 @@ public class EnemySpawner : MonoBehaviour
 {
     [SerializeField] private EnemyTypeEntry[] enemyTypes;
 
-    private System.Collections.Generic.Dictionary<string, System.Collections.Generic.Dictionary<ElementType, GameObject>> prefabLookup;
+    private Dictionary<EnemyType, Dictionary<ElementType, GameObject>> prefabLookup;
 
     /**
      * \brief Fired when an enemy is successfully spawned, passing the created Enemy instance.
@@ -21,11 +22,11 @@ public class EnemySpawner : MonoBehaviour
     */
     private void Awake()
     {
-        prefabLookup = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.Dictionary<ElementType, GameObject>>();
+        prefabLookup = new Dictionary<EnemyType, Dictionary<ElementType, GameObject>>();
 
         foreach (var typeEntry in enemyTypes)
         {
-            var variantDict = new System.Collections.Generic.Dictionary<ElementType, GameObject>();
+            var variantDict = new Dictionary<ElementType, GameObject>();
             foreach (var variant in typeEntry.variants)
                 variantDict[variant.element] = variant.prefab;
 
@@ -36,7 +37,7 @@ public class EnemySpawner : MonoBehaviour
     /**
      * \brief Instantiates and initializes an enemy of the given type and element at the given world position.
      *        Fires OnEnemySpawned if successful.
-     * \param enemyType The enemy type identifier (e.g. "Goblin", "Skeleton").
+     * \param enemyType The enemy type to spawn.
      * \param element The element variant to spawn.
      * \param worldPosition The world-space position to spawn the enemy at.
      * \return The spawned Enemy instance, or null if the type/element combination was not found.

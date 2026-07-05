@@ -30,6 +30,16 @@ public class EnemyManager : MonoBehaviour, IEnemyManager
     }
 
     /**
+     * \brief Retrieves an active enemy by its ID.
+     * \param id The enemyID to look up.
+     * \return The matching IEnemy instance, or null if not found.
+    */
+    public IEnemy GetEnemyByID(int id)
+    {
+        return activeEnemies.Find(e => e.EnemyID == id);
+    }
+
+    /**
      * \brief Start every active enemy's attack and finish the turn once all are complete.
     */
     public void playTurn()
