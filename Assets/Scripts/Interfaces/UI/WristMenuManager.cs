@@ -19,6 +19,7 @@ namespace Interfaces.UI
         private string defaultPanelId = "health";
 
         private readonly Dictionary<string, WristMenuPanel> panelsDict = new();
+        private readonly List<string> panelOrder = new();
         private WristMenuPanel activePanel;
 
         private void Awake()
@@ -118,6 +119,7 @@ namespace Interfaces.UI
             }
 
             panelsDict.Add(panel.PanelId, panel);
+            panelOrder.Add(panel.PanelId);
             panel.gameObject.SetActive(false);
             Debug.Log($"[WristMenuManager] Panel '{panel.PanelId}' registriert.");
         }
@@ -140,6 +142,24 @@ namespace Interfaces.UI
             activePanel?.Hide();
             activePanel = panel;
             activePanel.Show();
+        }
+        
+        public void ShowNextPanel()
+        {
+            if (panelOrder.Count == 0 || activePanel == null) return;
+
+            var current = panelOrder.IndexOf(activePanel.PanelId);
+            var next = (current + 1) % panelOrder.Count;
+            ShowPanel(panelOrder[next]);
+        }
+
+        public void ShowPreviousPanel()
+        {
+            if (panelOrder.Count == 0 || activePanel == null) return;
+
+            var current = panelOrder.IndexOf(activePanel.PanelId);
+            var prev = (current - 1 + panelOrder.Count) % panelOrder.Count;
+            ShowPanel(panelOrder[prev]);
         }
 
         public T GetPanel<T>(string panelId) where T : WristMenuPanel

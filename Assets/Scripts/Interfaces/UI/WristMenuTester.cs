@@ -38,21 +38,30 @@ namespace Interfaces.UI
         private void Update()
         {
             // Tastatur zum Testen
-            if (Keyboard.current != null && Keyboard.current[Key.Digit1].wasPressedThisFrame)
+            if (Keyboard.current == null) return;
+            if (Keyboard.current[Key.Digit1].wasPressedThisFrame)
             {
                 _healthPanel.LoseHeart();
                 Debug.Log("Herz verloren!");
             }
 
-            if (Keyboard.current != null && Keyboard.current[Key.Digit2].wasPressedThisFrame)
+            if (Keyboard.current[Key.Digit2].wasPressedThisFrame)
             {
                 _healthPanel.GainHeart();
                 Debug.Log("Herz gewonnen!");
             }
 
-            if (Keyboard.current == null || !Keyboard.current[Key.Digit3].wasPressedThisFrame) return;
-            _healthPanel.SetHealth(3);
-            Debug.Log("Leben auf 3 gesetzt!");
+            if (Keyboard.current[Key.Digit3].wasPressedThisFrame)
+            {
+                _healthPanel.SetHealth(3);
+                Debug.Log("Leben auf 3 gesetzt!");
+            }
+
+            if (Keyboard.current[Key.RightArrow].wasPressedThisFrame)
+                WristMenuManager.Instance.ShowNextPanel();
+
+            if (Keyboard.current[Key.LeftArrow].wasPressedThisFrame)
+                WristMenuManager.Instance.ShowPreviousPanel();
         }
     }
 }
