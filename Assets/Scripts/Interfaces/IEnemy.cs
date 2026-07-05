@@ -1,3 +1,5 @@
+using UnityEngine;
+
 public interface IEnemy
 {
     string EnemyName { get; }
@@ -15,4 +17,5 @@ public interface IEnemy
     void TakeDamage(float amount, ElementType attackerElement);
     bool IsDead();
     void attack(System.Action onComplete);
+    void MoveTowards(Vector2Int destination, IGridManager gridManager);
 }

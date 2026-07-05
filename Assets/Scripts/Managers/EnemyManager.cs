@@ -2,11 +2,16 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /**
- * \brief Tracks all currently active enemies and coordinates their attacks during the enemy turn.
+ * \brief Tracks all currently active enemies and coordinates their movement and attacks
+ *        during the enemy turn.
 */
 public class EnemyManager : MonoBehaviour, IEnemyManager
 {
     [SerializeField] private GameManager gameManager;
+
+    [Header("Enemy Movement")]
+    [Tooltip("Grid cell every enemy will try to move one step towards during its turn.")]
+    [SerializeField] private Vector2Int destination;
 
     private List<IEnemy> activeEnemies = new List<IEnemy>();
 
@@ -40,7 +45,8 @@ public class EnemyManager : MonoBehaviour, IEnemyManager
     }
 
     /**
-     * \brief Start every active enemy's attack and finish the turn once all are complete.
+     * \brief Moves every active enemy one grid cell towards the configured destination,
+     *        then starts its attack. The turn finishes once all attacks are complete.
     */
     public void playTurn()
     {
@@ -52,10 +58,15 @@ public class EnemyManager : MonoBehaviour, IEnemyManager
             return;
         }
 
+        IGridManager gridManager = gameManager?.GridManager;
+
         int remaining = activeEnemies.Count;
 
         foreach (IEnemy enemy in activeEnemies)
         {
+            if (gridManager != null)
+                enemy.MoveTowards(destination, gridManager);
+
             enemy.attack(() =>
             {
                 remaining--;

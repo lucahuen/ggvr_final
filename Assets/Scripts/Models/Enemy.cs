@@ -3,7 +3,8 @@ using System.Collections;
 using UnityEngine;
 
 /**
- * \brief Represents a single enemy that waits briefly before completing its attack.
+ * \brief Represents a single enemy that can move on the grid and waits briefly before
+ *        completing its attack.
  */
 public class Enemy : MonoBehaviour, IEnemy
 {
@@ -75,6 +76,54 @@ public class Enemy : MonoBehaviour, IEnemy
 	public bool IsDead()
 	{
 		return currentHealth <= 0f;
+	}
+
+	/**
+	 * \brief Moves this enemy one grid cell closer to the given destination, provided it is
+	 *        this enemy's turn to act. Steps along whichever axis (x or y) currently has the
+	 *        larger remaining distance to the destination; if that cell isn't available, it
+	 *        falls back to stepping along the other axis instead. Does nothing if the enemy
+	 *        is already on the destination cell or if no free adjacent cell moves it closer.
+	 * \param destination The target grid coordinate to move towards.
+	 * \param gridManager The grid manager used to look up the enemy's current position and
+	 *        to perform/validate the move.
+	*/
+	public void MoveTowards(Vector2Int destination, IGridManager gridManager)
+	{
+		Vector2Int current = gridManager.GetUnitPosition(enemyID);
+
+		if (current == destination)
+			return;
+
+		int dx = destination.x - current.x;
+		int dy = destination.y - current.y;
+
+		Vector2Int primaryStep;
+		Vector2Int secondaryStep;
+
+		if (Mathf.Abs(dx) >= Mathf.Abs(dy))
+		{
+			primaryStep = new Vector2Int(current.x + Math.Sign(dx), current.y);
+			secondaryStep = new Vector2Int(current.x, current.y + Math.Sign(dy));
+		}
+		else
+		{
+			primaryStep = new Vector2Int(current.x, current.y + Math.Sign(dy));
+			secondaryStep = new Vector2Int(current.x + Math.Sign(dx), current.y);
+		}
+
+		Vector2Int next = current;
+
+		if (gridManager.isCellAvailable(primaryStep.x, primaryStep.y))
+			next = primaryStep;
+		else if (secondaryStep != current && gridManager.isCellAvailable(secondaryStep.x, secondaryStep.y))
+			next = secondaryStep;
+
+		if (next != current)
+		{
+			gridManager.MoveUnitByID(enemyID, next.x, next.y);
+			transform.position = gridManager.GetWorldPositionByUnitID(enemyID);
+		}
 	}
 
 	/**
