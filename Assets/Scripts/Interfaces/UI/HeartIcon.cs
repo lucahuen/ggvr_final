@@ -4,7 +4,7 @@ namespace Interfaces.UI
 {
     public class HeartIcon : MonoBehaviour
     {
-        [Header("Referenzen")] [SerializeField]
+        [Header("References")] [SerializeField]
         private Renderer heartRenderer;
 
         [SerializeField] private Transform meshTransform;
@@ -15,6 +15,11 @@ namespace Interfaces.UI
         private Vector3 originalScale;
 
 
+        /// <summary>
+        /// Initializes internal references and ensures required components are assigned.
+        /// Sets up the original scale of the heart icon's mesh transform.
+        /// Logs an error if a Renderer component is not found on the object or its children.
+        /// </summary>
         private void Awake()
         {
             if (heartRenderer == null)
@@ -41,6 +46,11 @@ namespace Interfaces.UI
             originalScale = meshTransform.localScale;
         }
 
+        /// <summary>
+        /// Initializes the HeartIcon with the specified colors for full and empty states.
+        /// </summary>
+        /// <param name="full">The color to be used when the heart is full.</param>
+        /// <param name="empty">The color to be used when the heart is empty.</param>
         public void Initialize(Color full, Color empty)
         {
             fullColor = full;
@@ -52,6 +62,10 @@ namespace Interfaces.UI
             }
         }
 
+        /// <summary>
+        /// Sets the state of the heart icon to full or empty.
+        /// </summary>
+        /// <param name="full">A boolean value indicating whether the heart should be displayed as full (true) or empty (false).</param>
         public void SetFull(bool full)
         {
             isFull = full;

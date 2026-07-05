@@ -12,12 +12,25 @@ namespace Interfaces.UI
         [SerializeField] private float fontSize = 0.01f;
         [SerializeField] private Color textColor = Color.white;
 
+        /// <summary>
+        /// Creates a ring of text objects around the center of the panel.
+        /// </summary>
         private void Start()
         {
             Debug.Log($"[DummyPanel] '{gameObject.name}' mit ID '{PanelId}' gestartet!");
             CreateRingText();
         }
 
+        /// <summary>
+        /// Generates a circular arrangement of individual text elements based on the specified
+        /// ring text, radius, font size, and color. Each character in the ring text is positioned
+        /// equidistantly around the circle, with individual rotation applied to align with the circle's curve.
+        /// </summary>
+        /// <remarks>
+        /// This method creates a series of <c>TextMeshPro</c> objects, each representing a single character
+        /// from the provided ring text. The characters are distributed in a circular fashion with a configurable
+        /// radius. Each character is independently rotated to maintain proper alignment along the circumference.
+        /// </remarks>
         private void CreateRingText()
         {
             var anglePerChar = 360f / ringText.Length;

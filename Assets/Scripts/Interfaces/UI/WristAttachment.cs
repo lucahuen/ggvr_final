@@ -22,12 +22,21 @@ namespace Interfaces.UI
         private CanvasGroup canvasGroup;
         private bool isVisible = false;
 
+        
+        /// <summary>
+        /// Initializes the WristAttachment by finding the CanvasGroup component and finding the wrist bone transform.
+        /// </summary>
         private void Start()
         {
             canvasGroup = GetComponentInChildren<CanvasGroup>();
             FindWristBone();
         }
 
+        /// <summary>
+        /// Finds the wrist bone's transform within the OVRSkeleton based on the specified bone ID.
+        /// This method queries the skeleton's list of bones to locate the bone that matches the configured wristBone ID
+        /// and assigns its Transform to the wristTransform field. If no match is found, wristTransform is set to null.
+        /// </summary>
         private void FindWristBone()
         {
             wristTransform = (from bone in skeleton.Bones
@@ -35,6 +44,12 @@ namespace Interfaces.UI
                 select bone.Transform).FirstOrDefault();
         }
 
+        /// <summary>
+        /// Updates the attachment of the GameObject to the wrist bone by validating the skeleton data,
+        /// finding the wrist bone transform, and invoking the attachment logic.
+        /// This method ensures that the GameObject maintains its position and rotation relative to the wrist
+        /// while adhering to the configured offsets and tracking settings.
+        /// </summary>
         private void Update()
         {
             if (!skeleton.IsDataValid) return;
@@ -42,6 +57,13 @@ namespace Interfaces.UI
             AttachToWrist();
         }
 
+        /// <summary>
+        /// Attaches the current GameObject to the wrist bone specified in the skeleton.
+        /// This method adjusts the position and rotation of the GameObject based on the wrist bone's
+        /// transform, applying the specified position and rotation offsets.
+        /// The attachment only occurs if the followLeftHand flag is enabled and the wristTransform
+        /// has been successfully determined.
+        /// </summary>
         private void AttachToWrist()
         {
             if (!followLeftHand) return;
@@ -57,7 +79,13 @@ namespace Interfaces.UI
 
         }
 
-
+        /// <summary>
+        /// Gradually fades the menu's visibility by interpolating the alpha of the CanvasGroup
+        /// over a specified duration. This method adjusts the CanvasGroup's alpha, interactable,
+        /// and blocksRaycasts properties based on the specified show parameter.
+        /// </summary>
+        /// <param name="show">A boolean indicating whether to fade the menu in (true) or out (false).</param>
+        /// <returns>An IEnumerator used to control the fade process over multiple frames.</returns>
         private IEnumerator FadeMenu(bool show)
         {
             const float duration = 0.3f;

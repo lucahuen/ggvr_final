@@ -3,11 +3,23 @@ using UnityEngine.InputSystem;
 
 namespace Interfaces.UI
 {
+    /// <summary>
+    /// A test utility class for interacting with and evaluating the behavior of wrist menus
+    /// within a Unity scene. This class is intended for use during development and testing
+    /// to validate the functionality and user interactions of wrist-based UI elements.
+    /// </summary>
     public class WristMenuTester : MonoBehaviour
     {
         private HeartHealthPanel _healthPanel;
         private bool _isReady = false;
 
+        /// <summary>
+        /// Called when the script instance is being loaded. This method is used to check
+        /// the initialization state of the WristMenuManager. If the manager is already
+        /// initialized, it proceeds to call the Initialize method. Otherwise, it subscribes
+        /// to the OnInitialized event to ensure initialization logic is executed once
+        /// the manager is ready.
+        /// </summary>
         private void Start()
         {
             var manager = WristMenuManager.Instance;
@@ -23,18 +35,27 @@ namespace Interfaces.UI
             }
         }
 
+        /// <summary>
+        /// Initializes the test utility by retrieving references to the necessary UI elements.
+        /// </summary>
         private void Initialize()
         {
             _healthPanel = WristMenuManager.Instance.GetPanel<HeartHealthPanel>("health");
             _isReady = true;
         }
 
+        /// <summary>
+        /// Unsubscribes from the OnInitialized event when the script instance is being destroyed.
+        /// </summary>
         private void OnDestroy()
         {
             if (WristMenuManager.Instance != null)
                 WristMenuManager.Instance.OnInitialized -= Initialize;
         }
 
+        /// <summary>
+        /// Updates the test utility's behavior. This method checks for keyboard input to trigger'
+        /// </summary>
         private void Update()
         {
             // Tastatur zum Testen

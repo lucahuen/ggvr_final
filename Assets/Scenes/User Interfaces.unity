@@ -5201,7 +5201,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Interfaces.UI.WristMenuManager
   panelContainer: {fileID: 1572449468}
-  defaultPanelId: dummy
+  defaultPanelId: health
 --- !u!114 &840196271
 MonoBehaviour:
   m_ObjectHideFlags: 0

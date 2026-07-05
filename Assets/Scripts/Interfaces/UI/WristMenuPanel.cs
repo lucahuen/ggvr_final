@@ -2,6 +2,14 @@
 
 namespace Interfaces.UI
 {
+    /// <summary>
+    /// Represents an abstract base class for wrist menu panels in a user interface system.
+    /// </summary>
+    /// <remarks>
+    /// This class provides core functionality for showing and hiding panels and serves as a base
+    /// class for specialized implementations of wrist menu panels. Derived classes can override
+    /// behavior by implementing <c>OnShow</c> and <c>OnHide</c>.
+    /// </remarks>
     public abstract class WristMenuPanel : MonoBehaviour
     {
         [SerializeField] private string panelId;

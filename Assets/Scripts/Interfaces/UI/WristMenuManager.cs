@@ -1,7 +1,7 @@
 ﻿using System;
-using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 namespace Interfaces.UI
 {
@@ -22,6 +22,10 @@ namespace Interfaces.UI
         private readonly List<string> panelOrder = new();
         private WristMenuPanel activePanel;
 
+        /// <summary>
+        /// Initializes the WristMenuManager instance and ensures there is only one instance in the scene.
+        /// If another instance of WristMenuManager exists, it destroys the current game object.
+        /// </summary>
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -33,6 +37,11 @@ namespace Interfaces.UI
             Instance = this;
         }
 
+        /// <summary>
+        /// Called once at the start of the script's lifecycle. Initializes the WristMenuManager by
+        /// discovering and registering all child panels, displaying the default panel, and setting the
+        /// initialization state. Invokes the OnInitialized event upon successful initialization.
+        /// </summary>
         private void Start()
         {
             var allPanels = GetComponentsInChildren<WristMenuPanel>(true);
@@ -45,11 +54,14 @@ namespace Interfaces.UI
 
             RegisterAllPanels();
             ShowDefaultPanel();
-            
+
             IsInitialized = true;
             OnInitialized?.Invoke();
         }
 
+        /// <summary>
+        /// Register all child panels in the game object.
+        /// </summary>
         private void RegisterAllPanels()
         {
             var panels = GetComponentsInChildren<WristMenuPanel>(true);
@@ -65,9 +77,12 @@ namespace Interfaces.UI
                 RegisterPanel(panel);
             }
 
-            Debug.Log($"[WristMenuManager] {this.panelsDict.Count} Panel(s) registriert.");
+            Debug.Log($"[WristMenuManager] {panelsDict.Count} Panel(s) registriert.");
         }
 
+        /// <summary>
+        /// Show the default panel or the first registered panel.
+        /// </summary>
         private void ShowDefaultPanel()
         {
             if (panelsDict.Count == 0)
@@ -96,6 +111,10 @@ namespace Interfaces.UI
             }
         }
 
+        /// <summary>
+        /// Register a new panel.
+        /// </summary>
+        /// <param name="panel">Wrist menu panel to be registered</param>
         private void RegisterPanel(WristMenuPanel panel)
         {
             if (panel == null)
@@ -124,6 +143,13 @@ namespace Interfaces.UI
             Debug.Log($"[WristMenuManager] Panel '{panel.PanelId}' registriert.");
         }
 
+        /// <summary>
+        /// Activates the specified panel in the wrist menu, hides the currently active panel,
+        /// and ensures the panel transition is handled correctly.
+        /// </summary>
+        /// <param name="panelId">
+        /// The unique identifier of the panel to be shown. Must match the ID of a registered panel.
+        /// </param>
         private void ShowPanel(string panelId)
         {
             if (string.IsNullOrEmpty(panelId))
@@ -143,7 +169,11 @@ namespace Interfaces.UI
             activePanel = panel;
             activePanel.Show();
         }
-        
+
+        /// <summary>
+        /// Advances to the next panel in the wrist menu sequence based on the defined panel order.
+        /// If the current panel is the last in the order, it will loop back to the first panel.
+        /// </summary>
         public void ShowNextPanel()
         {
             if (panelOrder.Count == 0 || activePanel == null) return;
@@ -153,6 +183,10 @@ namespace Interfaces.UI
             ShowPanel(panelOrder[next]);
         }
 
+        /// <summary>
+        /// Displays the previously active panel in the wrist menu based on the panel navigation order.
+        /// If no previous panel exists or the panel order is empty, no action is performed.
+        /// </summary>
         public void ShowPreviousPanel()
         {
             if (panelOrder.Count == 0 || activePanel == null) return;
@@ -162,6 +196,15 @@ namespace Interfaces.UI
             ShowPanel(panelOrder[prev]);
         }
 
+        /// <summary>
+        /// Retrieves a panel of the specified type by its unique identifier.
+        /// </summary>
+        /// <typeparam name="T">The type of the panel to retrieve, which must inherit from WristMenuPanel.</typeparam>
+        /// <param name="panelId">The unique identifier of the panel to retrieve.</param>
+        /// <returns>
+        /// The panel of type T if found and successfully cast, or null if the panel does not exist
+        /// or cannot be cast to the specified type.
+        /// </returns>
         public T GetPanel<T>(string panelId) where T : WristMenuPanel
         {
             if (string.IsNullOrEmpty(panelId))
@@ -179,8 +222,10 @@ namespace Interfaces.UI
             return null;
         }
 
-        // Alle registrierten Panel IDs im Editor anzeigen
-        [ContextMenu("Debug: Zeige alle Panels")]
+        /// <summary>
+        /// Debug-Method to show all registered panels.
+        /// </summary>
+        [ContextMenu("Debug: Show all panels")]
         private void DebugShowAllPanels()
         {
             if (panelsDict.Count == 0)
