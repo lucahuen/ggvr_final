@@ -21,9 +21,15 @@ namespace Interfaces.UI
         [Tooltip("Cooldown in Sekunden zwischen zwei Swipes")]
         [SerializeField] private float swipeCooldown = 0.5f;
 
-        // Referenz auf die Hand, die den Swipe ausführt (z. B. der Zeigefinger-Tip)
         [Header("Tracking")]
+        [Tooltip("Der getrackte Punkt (z. B. Fingerspitze), der den Swipe ausführt")]
         [SerializeField] private Transform trackedPoint;
+
+        [Tooltip("Der Ankerpunkt des WristMenu – Swipes werden nur erkannt, wenn der trackedPoint nahe genug ist")]
+        [SerializeField] private Transform menuAnchor;
+
+        [Tooltip("Maximale Distanz in Metern zum Menü-Anker, damit ein Swipe registriert wird")]
+        [SerializeField] private float anchorProximityRadius = 0.15f;
 
         private Vector3 swipeStartPos;
         private float swipeStartTime;
@@ -36,6 +42,13 @@ namespace Interfaces.UI
             if (!WristMenuManager.Instance.IsInitialized) return;
 
             var currentPos = trackedPoint.position;
+            var anchor = menuAnchor != null ? menuAnchor : transform;
+
+            if (Vector3.Distance(currentPos, anchor.position) > anchorProximityRadius)
+            {
+                isSwiping = false;
+                return;
+            }
 
             if (!isSwiping)
             {
