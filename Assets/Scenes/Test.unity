@@ -10493,6 +10493,42 @@ PrefabInstance:
       propertyPath: _transformFeatureStateProvider
       value: 
       objectReference: {fileID: 1270737095}
+    - target: {fileID: 8438320005827299503, guid: c1b7893a79f9cfd44b9a6c7b367e4863, type: 3}
+      propertyPath: spreads.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8438320005827299503, guid: c1b7893a79f9cfd44b9a6c7b367e4863, type: 3}
+      propertyPath: spreads.Array.data[0].leftPagePrefab
+      value: 
+      objectReference: {fileID: 1094100675}
+    - target: {fileID: 8438320005827299503, guid: c1b7893a79f9cfd44b9a6c7b367e4863, type: 3}
+      propertyPath: spreads.Array.data[1].leftPagePrefab
+      value: 
+      objectReference: {fileID: 937924515}
+    - target: {fileID: 8438320005827299503, guid: c1b7893a79f9cfd44b9a6c7b367e4863, type: 3}
+      propertyPath: spreads.Array.data[2].leftPagePrefab
+      value: 
+      objectReference: {fileID: 227065099}
+    - target: {fileID: 8438320005827299503, guid: c1b7893a79f9cfd44b9a6c7b367e4863, type: 3}
+      propertyPath: spreads.Array.data[3].leftPagePrefab
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 8438320005827299503, guid: c1b7893a79f9cfd44b9a6c7b367e4863, type: 3}
+      propertyPath: spreads.Array.data[0].rightPagePrefab
+      value: 
+      objectReference: {fileID: 1296231554}
+    - target: {fileID: 8438320005827299503, guid: c1b7893a79f9cfd44b9a6c7b367e4863, type: 3}
+      propertyPath: spreads.Array.data[1].rightPagePrefab
+      value: 
+      objectReference: {fileID: 187429906}
+    - target: {fileID: 8438320005827299503, guid: c1b7893a79f9cfd44b9a6c7b367e4863, type: 3}
+      propertyPath: spreads.Array.data[2].rightPagePrefab
+      value: 
+      objectReference: {fileID: 907828139}
+    - target: {fileID: 8438320005827299503, guid: c1b7893a79f9cfd44b9a6c7b367e4863, type: 3}
+      propertyPath: spreads.Array.data[3].rightPagePrefab
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
