@@ -1782,6 +1782,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Interfaces.UI.DummyPanel
   panelId: dummy
+  ringText: 'HALLO WELT * '
+  radius: 0.06
+  fontSize: 0.1
+  textColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &323178422
 GameObject:
   m_ObjectHideFlags: 0
@@ -5197,7 +5201,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Interfaces.UI.WristMenuManager
   panelContainer: {fileID: 1572449468}
-  defaultPanelId: health
+  defaultPanelId: dummy
 --- !u!114 &840196271
 MonoBehaviour:
   m_ObjectHideFlags: 0
