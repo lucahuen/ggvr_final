@@ -19,8 +19,12 @@ public class Enemy : MonoBehaviour, IEnemy
 	public string EnemyName => enemyName;
 	public ElementType Element => element;
 	public float MaxHealth => maxHealth;
-	public float CurrentHealth => currentHealth;
-	public float BaseDamage => baseDamage;
+    public float CurrentHealth
+    {
+        get => currentHealth;
+        set => currentHealth = Mathf.Clamp(value, 0f, maxHealth);
+    }
+    public float BaseDamage => baseDamage;
 	public float AttackRange => attackRange;
 	public float MovementSpeed => movementSpeed;
 	public AttackType AttackType => attackType;

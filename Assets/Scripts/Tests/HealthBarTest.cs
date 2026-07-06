@@ -3,7 +3,7 @@ using System.Collections;
 
 public class HealthBarTest : MonoBehaviour
 {
-    [SerializeField] private HealthBar healthBar;
+    [SerializeField] private Enemy enemy;
 
     private void Start()
     {
@@ -14,11 +14,11 @@ public class HealthBarTest : MonoBehaviour
     {
         while (true)
         {
-            float randomPercent = Random.Range(0f, 1f);
+            float randomNumber = Random.Range(0, (int)enemy.MaxHealth);
 
+            enemy.CurrentHealth = randomNumber;
 
-            healthBar.SetPercent(randomPercent);
-
+            Debug.Log(enemy.CurrentHealth);
 
             yield return new WaitForSeconds(1f);
         }

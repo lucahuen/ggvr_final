@@ -3,6 +3,18 @@ using UnityEngine;
 public class HealthBar : MonoBehaviour
 {
     [SerializeField] private RectTransform fill;
+    [SerializeField] private Enemy enemy;
+    private Transform cam;
+
+    private void Start()
+    {
+        cam = Camera.main.transform;
+    }
+    void LateUpdate()
+    {
+        SetHealth(enemy.CurrentHealth, enemy.MaxHealth);
+        transform.LookAt(transform.position + cam.forward, cam.up);
+    }
 
     /// <summary>
     /// Updates the health bar based on the current and maximum health values.
