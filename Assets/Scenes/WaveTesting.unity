@@ -205,6 +205,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaveManager
   waves:
   - {fileID: 11400000, guid: 0bea3cf91bec39749985610a1aa4d816, type: 2}
+  - {fileID: 11400000, guid: 0bea3cf91bec39749985610a1aa4d816, type: 2}
   enemySpawner: {fileID: 466951630}
   enemyManager: {fileID: 2054659781}
 --- !u!4 &497574224
@@ -310,6 +311,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyManager
   gameManager: {fileID: 0}
+  destination: {x: 0, y: 0}
 --- !u!4 &2054659782
 Transform:
   m_ObjectHideFlags: 0

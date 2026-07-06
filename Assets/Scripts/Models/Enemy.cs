@@ -71,6 +71,7 @@ public class Enemy : MonoBehaviour, IEnemy
 
 		if (IsDead())
 			OnDeath?.Invoke(this);	
+			Destroy(gameObject);
 	}
 
 	public bool IsDead()
