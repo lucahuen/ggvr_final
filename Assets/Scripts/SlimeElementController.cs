@@ -21,6 +21,16 @@ public class SlimeElementController : MonoBehaviour
     private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
     private MaterialPropertyBlock propBlock;
 
+    [Header("Aura Particle Systems (one per element)")]
+    [Tooltip("Particle system used for the Fire aura.")]
+    [SerializeField] private ParticleSystem fireParticles;
+    [Tooltip("Particle system used for the Water aura.")]
+    [SerializeField] private ParticleSystem waterParticles;
+    [Tooltip("Particle system used for the Air aura.")]
+    [SerializeField] private ParticleSystem airParticles;
+    [Tooltip("Particle system used for the Earth aura.")]
+    [SerializeField] private ParticleSystem earthParticles;
+
 
 
 
@@ -132,6 +142,15 @@ public class SlimeElementController : MonoBehaviour
             propBlock.SetColor(EmissionColorId, color); 
             slimeRenderer.SetPropertyBlock(propBlock);
         }
+        updateParticles();
+    }
+
+    void updateParticles()
+    {
+        fireParticles.gameObject.SetActive(currentElement == ElementType.Fire);
+        waterParticles.gameObject.SetActive(currentElement == ElementType.Water);
+        airParticles.gameObject.SetActive(currentElement == ElementType.Air);
+        earthParticles.gameObject.SetActive(currentElement == ElementType.Earth);
     }
 
 
