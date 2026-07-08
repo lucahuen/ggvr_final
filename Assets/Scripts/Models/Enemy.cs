@@ -7,6 +7,53 @@ using UnityEngine;
  */
 public class Enemy : MonoBehaviour, IEnemy
 {
+	[SerializeField] private string enemyName;
+	[SerializeField] private ElementType element;
+	[SerializeField] private float maxHealth = 1f;
+	[SerializeField] private float currentHealth;
+	[SerializeField] private float baseDamage;
+	[SerializeField] private float attackRange;
+	[SerializeField] private float movementSpeed;
+	[SerializeField] private AttackType attackType;
+
+	public string EnemyName => enemyName;
+	public ElementType Element => element;
+	public float MaxHealth => maxHealth;
+    public float CurrentHealth
+    {
+        get => currentHealth;
+        set => currentHealth = Mathf.Clamp(value, 0f, maxHealth);
+    }
+    public float BaseDamage => baseDamage;
+	public float AttackRange => attackRange;
+	public float MovementSpeed => movementSpeed;
+	public AttackType AttackType => attackType;
+
+	private void Awake()
+	{
+		Initialize();
+	}
+
+	public void Initialize()
+	{
+		maxHealth = Mathf.Max(0f, maxHealth);
+		currentHealth = maxHealth;
+	}
+
+	public void TakeDamage(float amount, ElementType attackerElement)
+	{
+		if (amount <= 0f || IsDead())
+			return;
+
+		float damage = amount * ElementEffectiveness.getEffectiveness(attackerElement, element);
+		currentHealth = Mathf.Max(0f, currentHealth - damage);
+	}
+
+	public bool IsDead()
+	{
+		return currentHealth <= 0f;
+	}
+
 	/**
 	 * \brief Start the enemy attack routine.
 	 * \param onComplete Callback invoked after the wait finishes.
