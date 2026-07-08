@@ -5,42 +5,89 @@ using UnityEngine;
 namespace Interfaces.UI
 {
     /// <summary>
-    /// Represents an attachment point for objects or components on a wrist-related interface in Unity.
-    /// This class can be used to manage, anchor, or interact with elements associated with the wrist in a UI or gameplay context.
+    /// Attaches a UI element to the wrist – automatically switches between
+    /// hand tracking and controller tracking depending on what is currently in use.
     /// </summary>
     public class WristAttachment : MonoBehaviour
     {
-        [Header("Hand Tracking")] [SerializeField]
-        private OVRSkeleton skeleton;
+        private enum TrackingMode { HandTracking, Controller }
 
+        [Header("Hand Tracking")]
+        [SerializeField] private OVRSkeleton skeleton;
         [SerializeField] private OVRHand hand;
-        [SerializeField] private OVRSkeleton.BoneId wristBone = OVRSkeleton.BoneId.XRHand_End;
+        [SerializeField] private OVRSkeleton.BoneId wristBone = OVRSkeleton.BoneId.XRHand_Wrist;
 
-        [Header("Offset Settings")] [SerializeField]
-        private Vector3 positionOffset = new(0f, 0.05f, 0f);
+        [Header("Controller Tracking")]
+        [Tooltip("Which OVR controller to use for pose tracking (e.g. LTouch for left hand)")]
+        [SerializeField] private OVRInput.Controller controller = OVRInput.Controller.LTouch;
+        [Tooltip("Which hand side to check for controller-in-hand detection")]
+        [SerializeField] private OVRInput.Hand controllerHand = OVRInput.Hand.HandLeft;
+        [SerializeField] private Transform controllerAnchor;
 
+        [Header("Offset Settings")]
+        [SerializeField] private Vector3 positionOffset = new(0f, 0.05f, 0f);
         [SerializeField] private Vector3 rotationOffset = new(0f, 0f, 90f);
-        [SerializeField] private bool followLeftHand = true;
+
+        [Header("Controller Offsets (override if needed)")]
+        [SerializeField] private bool useControllerOffsets = false;
+        [SerializeField] private Vector3 controllerPositionOffset = new(0f, 0.05f, 0f);
+        [SerializeField] private Vector3 controllerRotationOffset = new(0f, 0f, 90f);
 
         private Transform wristTransform;
         private CanvasGroup canvasGroup;
-        private bool isVisible = false;
+        private TrackingMode currentMode = TrackingMode.HandTracking;
+        private Transform trackingSpace;
 
-        
-        /// <summary>
-        /// Initializes the WristAttachment by finding the CanvasGroup component and finding the wrist bone transform.
-        /// </summary>
         private void Start()
         {
             canvasGroup = GetComponentInChildren<CanvasGroup>();
             FindWristBone();
+
+            var ovrCamera = FindAnyObjectByType<OVRCameraRig>();
+            if (ovrCamera != null)
+                trackingSpace = ovrCamera.trackingSpace;
+        }
+
+        private void Update()
+        {
+            DetectTrackingMode();
+
+            if (currentMode == TrackingMode.HandTracking)
+            {
+                if (!skeleton.IsDataValid) return;
+                FindWristBone();
+                AttachToWristBone();
+            }
+            else
+            {
+                AttachToController();
+            }
         }
 
         /// <summary>
-        /// Finds the wrist bone's transform within the OVRSkeleton based on the specified bone ID.
-        /// This method queries the skeleton's list of bones to locate the bone that matches the configured wristBone ID
-        /// and assigns its Transform to the wristTransform field. If no match is found, wristTransform is set to null.
+        /// Detects whether hand tracking or a controller is currently active
+        /// and updates <see cref="currentMode"/> accordingly.
+        /// Hand tracking is preferred when the hand is tracked and no controller is held.
         /// </summary>
+        private void DetectTrackingMode()
+        {
+            bool controllerInHand =
+                OVRInput.GetControllerIsInHandState(controllerHand) ==
+                OVRInput.ControllerInHandState.ControllerInHand;
+
+            bool handIsTracked = hand != null && hand.IsTracked;
+
+            TrackingMode newMode = (handIsTracked && !controllerInHand)
+                ? TrackingMode.HandTracking
+                : TrackingMode.Controller;
+
+            if (newMode != currentMode)
+            {
+                currentMode = newMode;
+                Debug.Log($"[WristAttachment] Switched to: {currentMode}");
+            }
+        }
+
         private void FindWristBone()
         {
             wristTransform = (from bone in skeleton.Bones
@@ -49,47 +96,51 @@ namespace Interfaces.UI
         }
 
         /// <summary>
-        /// Updates the attachment of the GameObject to the wrist bone by validating the skeleton data,
-        /// finding the wrist bone transform, and invoking the attachment logic.
-        /// This method ensures that the GameObject maintains its position and rotation relative to the wrist
-        /// while adhering to the configured offsets and tracking settings.
+        /// Positions the UI relative to the tracked wrist bone (hand tracking mode).
         /// </summary>
-        private void Update()
+        private void AttachToWristBone()
         {
-            if (!skeleton.IsDataValid) return;
-            FindWristBone();
-            AttachToWrist();
-        }
-
-        /// <summary>
-        /// Attaches the current GameObject to the wrist bone specified in the skeleton.
-        /// This method adjusts the position and rotation of the GameObject based on the wrist bone's
-        /// transform, applying the specified position and rotation offsets.
-        /// The attachment only occurs if the followLeftHand flag is enabled and the wristTransform
-        /// has been successfully determined.
-        /// </summary>
-        private void AttachToWrist()
-        {
-            if (!followLeftHand) return;
             if (wristTransform == null) return;
 
-            // Position am Handgelenk
             transform.position = wristTransform.position +
                                  wristTransform.TransformDirection(positionOffset);
-
-            // Rotation anpassen
             transform.rotation = wristTransform.rotation *
                                  Quaternion.Euler(rotationOffset);
-
         }
 
         /// <summary>
-        /// Gradually fades the menu's visibility by interpolating the alpha of the CanvasGroup
-        /// over a specified duration. This method adjusts the CanvasGroup's alpha, interactable,
-        /// and blocksRaycasts properties based on the specified show parameter.
+        /// Positions the UI relative to the controller anchor (controller mode).
+        /// Falls back to OVRInput pose if no anchor Transform is assigned.
         /// </summary>
-        /// <param name="show">A boolean indicating whether to fade the menu in (true) or out (false).</param>
-        /// <returns>An IEnumerator used to control the fade process over multiple frames.</returns>
+        private void AttachToController()
+        {
+            Vector3 pos;
+            Quaternion rot;
+
+            if (controllerAnchor != null)
+            {
+                pos = controllerAnchor.position;
+                rot = controllerAnchor.rotation;
+            }
+            else
+            {
+                pos = OVRInput.GetLocalControllerPosition(controller);
+                rot = OVRInput.GetLocalControllerRotation(controller);
+
+                if (trackingSpace != null)
+                {
+                    pos = trackingSpace.TransformPoint(pos);
+                    rot = trackingSpace.rotation * rot;
+                }
+            }
+
+            var activePos = useControllerOffsets ? controllerPositionOffset : positionOffset;
+            var activeRot = useControllerOffsets ? controllerRotationOffset : rotationOffset;
+
+            transform.position = pos + rot * activePos;
+            transform.rotation = rot * Quaternion.Euler(activeRot);
+        }
+
         private IEnumerator FadeMenu(bool show)
         {
             const float duration = 0.3f;

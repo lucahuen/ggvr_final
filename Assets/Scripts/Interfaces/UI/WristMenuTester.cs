@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Linq;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Interfaces.UI
@@ -87,6 +88,9 @@ namespace Interfaces.UI
                 WristMenuManager.Instance.ShowPreviousPanel();
             if (Keyboard.current[Key.Space].wasPressedThisFrame)
                 timerPanel.StartTimer(10);
+            if (Keyboard.current[Key.Backspace].wasPressedThisFrame)
+                
+                Debug.Log($"Input Devices: {string.Join(", ", InputSystem.devices.Select(d => d.name))}");
         }
     }
 }

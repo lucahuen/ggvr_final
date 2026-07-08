@@ -5217,9 +5217,14 @@ MonoBehaviour:
   skeleton: {fileID: 21507144}
   hand: {fileID: 21507145}
   wristBone: 1
+  controller: 1
+  controllerHand: 0
+  controllerAnchor: {fileID: 1169486930}
   positionOffset: {x: 0, y: 0, z: 0}
   rotationOffset: {x: 0, y: 0, z: 0}
-  followLeftHand: 1
+  useControllerOffsets: 1
+  controllerPositionOffset: {x: -0.02, y: -0.06, z: -0.07}
+  controllerRotationOffset: {x: -30, y: 15, z: 90}
 --- !u!114 &840196272
 MonoBehaviour:
   m_ObjectHideFlags: 0

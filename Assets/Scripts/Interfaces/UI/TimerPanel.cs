@@ -5,6 +5,10 @@ using UnityEngine;
 
 namespace Interfaces.UI
 {
+    /// <summary>
+    /// Represents a UI panel for a countdown timer, extending the functionality of the WristMenuPanel.
+    /// Allows starting, pausing, resuming, and stopping a timer with configurable duration.
+    /// </summary>
     public class TimerPanel : WristMenuPanel
     {
         [Header("Timer Settings")] [Tooltip("Duration of the timer in seconds.")] [SerializeField]
@@ -47,7 +51,7 @@ namespace Interfaces.UI
         {
             if (displayRoot == null || centerEyeAnchor == null) return;
 
-            Vector3 direction = centerEyeAnchor.position - displayRoot.transform.position;
+            var direction = centerEyeAnchor.position - displayRoot.transform.position;
             if (direction.sqrMagnitude > 0.0001f)
                 displayRoot.transform.rotation = Quaternion.LookRotation(-direction.normalized, Vector3.up);
         }
