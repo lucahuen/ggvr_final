@@ -42,6 +42,17 @@ public class WaveManager : MonoBehaviour
     private int currentWaveIndex = 0;
     private int livingEnemies = 0;
 
+    private GridManager gridManager;
+
+    /**
+     * \brief Inititializes the WaveManager
+     * \param name="gridManager" the gridManager of the scene       
+    */
+    public void Init(GridManager gridManager)
+    {
+        this.gridManager = gridManager;
+    }
+
     /**
      * \brief Starts the wave sequence from the beginning. Call this from GameManager
      *        when the level begins.
@@ -142,14 +153,22 @@ public class WaveManager : MonoBehaviour
     */
     private void SpawnEnemy(EnemyType enemyType, ElementType element)
     {
-        // TODO: get world position from GridManager once spawn positions are defined
-        // e.g. Vector3 pos = gridManager.GetWorldPositionByCell(spawnX, spawnY);
-        Vector3 spawnPos = Vector3.zero;
+        Vector2Int? spawnCell = gridManager.GetRandomOpenSpawnPoint();
+
+        if (spawnCell == null)
+        {
+            Debug.LogWarning("[WaveManager] No open spawn points available, skipping spawn.");
+            livingEnemies--;
+            return;
+        }
+
+        Vector3 spawnPos = gridManager.GetWorldPositionByCell(spawnCell.Value.x, spawnCell.Value.y);
 
         Enemy enemy = enemySpawner.Spawn(enemyType, element, spawnPos);
 
         if (enemy == null) return;
 
+        gridManager.InsertUnit(spawnCell.Value.x, spawnCell.Value.y, enemy.EnemyID);
         enemy.OnDeath += HandleEnemyDied;
         enemyManager.RegisterEnemy(enemy);
         livingEnemies++;
@@ -163,6 +182,7 @@ public class WaveManager : MonoBehaviour
     private void HandleEnemyDied(Enemy enemy)
     {
         enemy.OnDeath -= HandleEnemyDied;
+        gridManager.RemoveUnitByID(enemy.EnemyID);
         enemyManager.UnregisterEnemy(enemy);
         NotifyEnemyDied();
     }

@@ -133,6 +133,7 @@ MonoBehaviour:
   defaultMaterial: {fileID: 2100000, guid: 9e9681005baf7984185e0a96d8e2a92f, type: 2}
   hoverMaterial: {fileID: 2100000, guid: 06776b78a0379d245b523a8d4a0d22b7, type: 2}
   selectedMaterial: {fileID: 2100000, guid: 32ad0abe3c8ba024f8ec913cd88f511f, type: 2}
+  spawnPointMaterial: {fileID: 2100000, guid: 4d2e5d706beda82409a820695f4737e0, type: 2}
 --- !u!114 &7735501919313586451
 MonoBehaviour:
   m_ObjectHideFlags: 0

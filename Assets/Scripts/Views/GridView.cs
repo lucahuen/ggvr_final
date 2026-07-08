@@ -2,8 +2,7 @@ using System;
 using UnityEngine;
 
 /**
- * \brief Builds and manages the visual representation of the grid, instantiating one TileView per cell
- *        and reacting to GridManager events to keep visuals in sync with grid logic.
+ * \brief Builds and manages the visual representation of the grid.
 */
 public class GridView : MonoBehaviour
 {
@@ -16,25 +15,14 @@ public class GridView : MonoBehaviour
     [SerializeField] private Vector3 testOrigin = Vector3.zero;
     [SerializeField] private float testCellSize = 1f;
 
-    /**
-     * \brief Fired when a cell is selected, passing its grid position.
-    */
     public event Action<Vector2Int> OnCellSelected;
 
     private GridManager gridManager;
     private TileView[,] tiles;
-
     private Vector2Int? selectedCell;
 
-    /**
-     * \brief If test mode is enabled, creates a standalone GridManager using the test parameters
-     *        and initializes the view without requiring an external GameManager.
-    */
     private void Start()
     {
-        // Prevent overwriting if MockGameManager already initialized the view during an earlier phase
-        if (gridManager != null) return;
-
         if (testMode)
         {
             var testManager = new GridManager(testWidth, testHeight, testOrigin, testCellSize);
@@ -43,9 +31,7 @@ public class GridView : MonoBehaviour
     }
 
     /**
-     * \brief Initializes the view with a grid manager, builds the visuals, and subscribes to the
-     *        manager's events so future logic changes update the view automatically. World origin
-     *        and cell size are read directly from the manager.
+     * \brief Initializes the view with a grid manager and subscribes to its events.
      * \param manager The GridManager whose data this view will represent.
     */
     public void Init(GridManager manager)
@@ -54,50 +40,35 @@ public class GridView : MonoBehaviour
             Unsubscribe(gridManager);
 
         gridManager = manager;
-
         Subscribe(gridManager);
         BuildVisuals();
     }
 
-    /**
-     * \brief Subscribes to the relevant GridManager events.
-     * \param manager The GridManager to subscribe to.
-    */
     private void Subscribe(GridManager manager)
     {
         manager.OnGridChanged += HandleGridChanged;
         manager.OnGridCleared += HandleGridCleared;
         manager.OnCellBlocked += HandleCellBlocked;
+        manager.OnCellUnblocked += HandleCellUnblocked;
+        manager.OnSpawnPointSet += HandleSpawnPointSet;
     }
 
-    /**
-     * \brief Unsubscribes from a previously subscribed GridManager's events.
-     * \param manager The GridManager to unsubscribe from.
-    */
     private void Unsubscribe(GridManager manager)
     {
         manager.OnGridChanged -= HandleGridChanged;
         manager.OnGridCleared -= HandleGridCleared;
         manager.OnCellBlocked -= HandleCellBlocked;
+        manager.OnCellUnblocked -= HandleCellUnblocked;
+        manager.OnSpawnPointSet -= HandleSpawnPointSet;
     }
-
-    /**
-     * \brief Destroys any existing tile instances and instantiates a fresh TileView for every cell
-     *        in the grid, positioning, scaling, and initializing each one based on its CellType.
-     *        World positions are taken directly from the GridManager.
-    */
     private void BuildVisuals()
     {
-        Debug.LogWarning("Inside Building");
         if (tiles != null)
-        {
             foreach (var t in tiles)
                 if (t != null) Destroy(t.gameObject);
-        }
 
         int w = gridManager.Width;
         int h = gridManager.Height;
-        Debug.LogWarning(w + " AND " + h);
         float cellSize = gridManager.CellSize;
         tiles = new TileView[w, h];
 
@@ -105,14 +76,14 @@ public class GridView : MonoBehaviour
         for (int y = 0; y < h; y++)
         {
             CellType cellType = gridManager.GetCellType(x, y);
-            Vector2Int pos = new Vector2Int(x, y);
             Vector3 worldPos = gridManager.GetWorldPositionByCell(x, y);
 
             TileView tile = Instantiate(tilePrefab, worldPos, Quaternion.identity, transform);
             tile.transform.localScale = new Vector3(cellSize, tile.transform.localScale.y, cellSize);
 
-            tile.Init(pos);
+            tile.Init(new Vector2Int(x, y));
             tile.SetBlocked(cellType == CellType.Blocked);
+            tile.SetSpawnPoint(cellType == CellType.SpawnPoint);
             tile.OnSelected += HandleTileSelected;
 
             tiles[x, y] = tile;
@@ -122,92 +93,58 @@ public class GridView : MonoBehaviour
             Debug.Log($"[GridView] Grid built: {w}x{h}, cellSize={cellSize}, origin={gridManager.Origin}");
     }
 
-    /**
-     * \brief Rebuilds the entire visual grid. Called when the GridManager's dimensions change.
-    */
     private void HandleGridChanged()
     {
-        if (testMode)
-            Debug.Log("[GridView] Grid changed, rebuilding visuals");
-
+        if (testMode) Debug.Log("[GridView] Grid changed, rebuilding visuals");
         BuildVisuals();
     }
 
-    /**
-     * \brief Resets every tile's blocked visual state. Called when the GridManager's grid is cleared.
-    */
     private void HandleGridCleared()
     {
-        if (testMode)
-            Debug.Log("[GridView] Grid cleared, resetting tile visuals");
-
+        if (testMode) Debug.Log("[GridView] Grid cleared, resetting tile visuals");
         foreach (var tile in tiles)
+        {
             tile.SetBlocked(false);
-
+            tile.SetSpawnPoint(false);
+        }
         selectedCell = null;
     }
 
-    /**
-     * \brief Updates the blocked visual state of a single tile. Called when the GridManager blocks a cell.
-     * \param pos The grid position of the cell that was blocked.
-    */
     private void HandleCellBlocked(Vector2Int pos)
     {
-        if (testMode)
-            Debug.Log($"[GridView] Cell blocked: {pos}");
-
+        if (testMode) Debug.Log($"[GridView] Cell blocked: {pos}");
         tiles[pos.x, pos.y].SetBlocked(true);
     }
 
-    /**
-     * \brief Handles a tile's selection by deselecting the previously selected cell (if any),
-     *        marking the new cell as selected, and broadcasting the OnCellSelected event.
-     * \param pos The grid position of the tile that was selected.
-    */
+    private void HandleCellUnblocked(Vector2Int pos)
+    {
+        if (testMode) Debug.Log($"[GridView] Cell unblocked: {pos}");
+        tiles[pos.x, pos.y].SetBlocked(false);
+    }
+
     private void HandleTileSelected(Vector2Int pos)
     {
-        if (testMode)
-            Debug.Log($"[GridView] Tile selected: {pos}");
-
+        if (testMode) Debug.Log($"[GridView] Tile selected: {pos}");
         DeselectCurrent();
-
         SetSelected(pos, true);
         selectedCell = pos;
-
         OnCellSelected?.Invoke(pos);
     }
 
-    /**
-     * \brief Deselects the currently selected cell, if one exists.
-    */
     private void DeselectCurrent()
     {
         if (!selectedCell.HasValue) return;
-
-        if (testMode)
-            Debug.Log($"[GridView] Tile deselected: {selectedCell.Value}");
-
+        if (testMode) Debug.Log($"[GridView] Tile deselected: {selectedCell.Value}");
         SetSelected(selectedCell.Value, false);
         selectedCell = null;
     }
 
-    /**
-     * \brief Sets the hover visual state of the tile at the given position.
-     * \param pos The grid position of the tile.
-     * \param isHovering True if the tile should display its hover state.
-    */
-    public void SetHover(Vector2Int pos, bool isHovering)
+    private void HandleSpawnPointSet(Vector2Int pos)
     {
-        if (testMode)
-            Debug.Log($"[GridView] Hover {(isHovering ? "enter" : "exit")}: {pos}");
-
-        tiles[pos.x, pos.y].SetHover(isHovering);
+        if (testMode) Debug.Log($"[GridView] Spawn point set: {pos}");
+        tiles[pos.x, pos.y].SetSpawnPoint(true);
     }
 
-    /**
-     * \brief Sets the selected visual state of the tile at the given position.
-     * \param pos The grid position of the tile.
-     * \param selected True if the tile should display its selected state.
-    */
+    public void SetHover(Vector2Int pos, bool isHovering) => tiles[pos.x, pos.y].SetHover(isHovering);
     public void SetSelected(Vector2Int pos, bool selected) => tiles[pos.x, pos.y].SetSelected(selected);
 }
