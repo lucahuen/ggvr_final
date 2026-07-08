@@ -75,12 +75,10 @@ public class WaveManager : MonoBehaviour
     */
     public void NotifyEnemyDied()
     {
-        if (state != WaveState.WaitingForClear) return;
-
         livingEnemies--;
         Debug.Log($"[WaveManager] Enemy died. Remaining: {livingEnemies}");
 
-        if (livingEnemies <= 0)
+        if (state == WaveState.WaitingForClear && livingEnemies <= 0)
             OnCurrentWaveCleared();
     }
 
@@ -108,7 +106,6 @@ public class WaveManager : MonoBehaviour
         }
 
         state = WaveState.WaitingForClear;
-        Debug.Log($"[WaveManager] Wave {waveIndex + 1} fully spawned. Waiting for {livingEnemies} enemies to die.");
     }
 
     /**
