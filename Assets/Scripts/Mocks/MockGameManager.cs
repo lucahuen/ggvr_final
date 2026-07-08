@@ -1,12 +1,14 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /**
  * \brief Owns the GridManager, initializes the GridView, and reacts to cell selection events.
- *        Not the actual GameManager but a preview of how to use the GridManager   
+ *        Not the actual GameManager but a preview of how to use the GridManager.
 */
 public class MockGameManager : MonoBehaviour
 {
     [SerializeField] private GridView gridView;
+    [SerializeField] private WaveManager waveManager;
 
     [Header("Grid Settings")]
     [SerializeField] private int width = 10;
@@ -14,20 +16,24 @@ public class MockGameManager : MonoBehaviour
     [SerializeField] private Vector3 origin = Vector3.zero;
     [SerializeField] private float cellSize = 1f;
 
+    [Header("Spawn Points")]
+    [SerializeField] private Vector2Int[] spawnPoints;
+
     private GridManager gridManager;
 
     /**
      * \brief Instantiates the GridManager early during the Awake phase to ensure data 
      *        is available before View components run their Start logic.
-     */
+    */
     private void Awake()
     {
         gridManager = new GridManager(width, height, origin, cellSize);
     }
 
     /**
-     * \brief Initializes the GridView with the created GridManager and subscribes to selection events.
-     */
+     * \brief Initializes the GridView with the created GridManager, applies spawn points,
+     *        and subscribes to selection events.
+    */
     private void Start()
     {
         if (gridView != null)
@@ -35,6 +41,36 @@ public class MockGameManager : MonoBehaviour
             gridView.Init(gridManager);
             gridView.OnCellSelected += HandleCellSelected;
         }
+
+        ApplySpawnPoints();
+
+        if (waveManager != null)
+            waveManager.Init(gridManager);
+    }
+
+    /**
+     * \brief Listens for L keypress to start the wave sequence.
+    */
+    private void Update()
+    {
+        if (Keyboard.current.lKey.wasPressedThisFrame)
+        {
+            if (waveManager != null)
+                waveManager.StartLevel();
+            else
+                Debug.LogWarning("[MockGameManager] No WaveManager assigned.");
+        }
+    }
+
+    /**
+     * \brief Marks all Inspector-defined spawn point positions on the grid.
+    */
+    private void ApplySpawnPoints()
+    {
+        if (spawnPoints == null) return;
+
+        foreach (Vector2Int pos in spawnPoints)
+            gridManager.SetSpawnPoint(pos.x, pos.y);
     }
 
     /**

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public interface IGridManager
@@ -11,6 +12,7 @@ public interface IGridManager
     event Action OnGridChanged;
     event Action OnGridCleared;
     event Action<Vector2Int> OnCellBlocked;
+    event Action<Vector2Int> OnCellUnblocked;
 
     event Action<int, Vector2Int> OnUnitInserted;
     event Action<int, Vector2Int> OnUnitMoved;
@@ -20,14 +22,18 @@ public interface IGridManager
     event Action<int, Vector2Int> OnObstacleMoved;
     event Action<int> OnObstacleRemoved;
 
+    event Action<Vector2Int> OnSpawnPointSet;
+
     void ChangeGrid(int width, int height, Vector3 origin, float cellSize = 1f);
     void ClearGrid();
     void BlockCell(int x, int y);
+    void UnblockCell(int x, int y);
+    void SetSpawnPoint(int x, int y);
 
     void InsertObstacle(int x, int y, int objectID);
-    public void MoveObstacleByID(int objectID, int newX, int newY);
-    void RemoveObstacleByID(int objectID); 
-    
+    void MoveObstacleByID(int objectID, int newX, int newY);
+    void RemoveObstacleByID(int objectID);
+
     void InsertUnit(int x, int y, int objectID);
     void MoveUnitByID(int objectID, int newX, int newY);
     void RemoveUnitByID(int objectID);
@@ -39,6 +45,9 @@ public interface IGridManager
     int UnitOnCell(int x, int y);
     Vector2Int GetUnitPosition(int objectID);
     Vector2Int GetObstaclePosition(int objectID);
+
+    List<Vector2Int> GetAllSpawnPoints();
+    Vector2Int? GetRandomOpenSpawnPoint();
 
     Vector3 GetWorldPositionByCell(int x, int y);
     Vector3 GetWorldPositionByUnitID(int objectID);

@@ -6,6 +6,7 @@ using UnityEngine.Events;
 
 /**
  * \brief Controls turn order, timer state, and phase completion for the game loop.
+ *        Also owns the GridManager and initializes the GridView.
  */
 public class GameManager : MonoBehaviour, IGameManager
 {
@@ -19,21 +20,57 @@ public class GameManager : MonoBehaviour, IGameManager
     [SerializeField] private UnityEvent playerAction;
     [SerializeField] private UnityEvent enemyAction;
     [SerializeField] private PlayerManager playerManager;
+    [SerializeField] private GridView gridView;
 
+    [Header("Grid Settings")]
+    [SerializeField] private int gridWidth = 10;
+    [SerializeField] private int gridHeight = 10;
+    [SerializeField] private Vector3 gridOrigin = Vector3.zero;
+    [SerializeField] private float cellSize = 1f;
+
+    private GridManager gridManager;
     private float elapsedTime = 0f;
     private bool isTimerRunning = false;
     private int lastPrintedSecond = -1;
     private float playerTurnTimeRemaining = 15f;
     private Action[] turnActions;
     private int currentTurnIndex = -1;
-    private TurnPhase currentPhase = TurnPhase.Enemy;
+    private TurnPhase currentPhase = TurnPhase.Resolve;
     private bool isPlayerTurnComplete = false;
     private bool isEnemyTurnComplete = false;
     private Coroutine gameLoopCoroutine;
 
+    /// \brief Exposes the grid to other systems (EnemyManager, Enemy, UI, ...).
+    public IGridManager GridManager => gridManager;
+
+    /**
+     * \brief Instantiates the GridManager early during the Awake phase to ensure data
+     *        is available before View components run their Start logic.
+    */
+    private void Awake()
+    {
+        gridManager = new GridManager(gridWidth, gridHeight, gridOrigin, cellSize);
+    }
+
     private void Start()
     {
+        if (gridView != null)
+        {
+            gridView.Init(gridManager);
+            gridView.OnCellSelected += HandleCellSelected;
+        }
+
         StartGame();
+    }
+
+    /**
+     * \brief Called whenever a cell is selected in the GridView.
+     * \param pos The grid position that was selected.
+    */
+    private void HandleCellSelected(Vector2Int pos)
+    {
+        Vector3 worldPos = gridManager.GetWorldPositionByCell(pos.x, pos.y);
+        Debug.Log($"[GameManager] Cell selected: {pos}, world position: {worldPos}");
     }
 
     private void Update()
@@ -99,25 +136,27 @@ public class GameManager : MonoBehaviour, IGameManager
      */
     private IEnumerator GameLoop()
     {
-        ExecuteNextTurn();
-
-        yield return new WaitUntil(() => isEnemyTurnComplete || !isTimerRunning);
-
-        if (!isTimerRunning)
+        while(true)
         {
-            yield break;
+            ExecuteNextTurn();
+
+            yield return new WaitUntil(() => isEnemyTurnComplete || !isTimerRunning);
+
+            if (!isTimerRunning)
+            {
+                yield break;
+            }
+
+            ExecuteNextTurn();
+
+            yield return new WaitUntil(() => isPlayerTurnComplete || !isTimerRunning);
+
+            if (!isTimerRunning)
+            {
+                yield break;
+            }
+
         }
-
-        ExecuteNextTurn();
-
-        yield return new WaitUntil(() => isPlayerTurnComplete || !isTimerRunning);
-
-        if (!isTimerRunning)
-        {
-            yield break;
-        }
-
-        ExecuteNextTurn();
     }
 
     /**
@@ -152,7 +191,7 @@ public class GameManager : MonoBehaviour, IGameManager
     {
         Debug.Log($"[GameManager] Resolving turn");
         currentPhase = TurnPhase.Resolve;
-        EndGame(GameResultType.Win);
+        ExecuteNextTurn();
     }
 
     /**
@@ -194,5 +233,14 @@ public class GameManager : MonoBehaviour, IGameManager
     {
         isTimerRunning = false;
         Debug.Log($"[GameManager] Game ended after {elapsedTime:F2} seconds with a result of: {result}");
+    }
+
+    /**
+     * \brief Unsubscribes from GridView events to avoid dangling references.
+    */
+    private void OnDestroy()
+    {
+        if (gridView != null)
+            gridView.OnCellSelected -= HandleCellSelected;
     }
 }
