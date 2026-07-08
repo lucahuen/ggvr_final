@@ -12,6 +12,7 @@ namespace Interfaces.UI
     {
         private HeartHealthPanel _healthPanel;
         private bool _isReady = false;
+        private TimerPanel timerPanel;
 
         /// <summary>
         /// Called when the script instance is being loaded. This method is used to check
@@ -41,6 +42,7 @@ namespace Interfaces.UI
         private void Initialize()
         {
             _healthPanel = WristMenuManager.Instance.GetPanel<HeartHealthPanel>("health");
+            timerPanel = WristMenuManager.Instance.GetPanel<TimerPanel>("timer");
             _isReady = true;
         }
 
@@ -83,6 +85,8 @@ namespace Interfaces.UI
 
             if (Keyboard.current[Key.LeftArrow].wasPressedThisFrame)
                 WristMenuManager.Instance.ShowPreviousPanel();
+            if (Keyboard.current[Key.Space].wasPressedThisFrame)
+                timerPanel.StartTimer(10);
         }
     }
 }

@@ -17,7 +17,7 @@ namespace Interfaces.UI
         private string ringText = "HALLO WELT * ";
 
         [SerializeField] private float radius = 0.06f;
-        [SerializeField] private float fontSize = 0.01f;
+        [SerializeField] private float fontSize = 0.1f;
         [SerializeField] private Color textColor = Color.white;
 
         /// <summary>

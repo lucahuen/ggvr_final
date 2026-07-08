@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 
@@ -6,19 +7,21 @@ namespace Interfaces.UI
 {
     public class TimerPanel : WristMenuPanel
     {
-        [Header("Timer Settings")]
-        [Tooltip("Duration of the timer in seconds.")]
-        [SerializeField] private float timerDuration = 100f;
+        [Header("Timer Settings")] [Tooltip("Duration of the timer in seconds.")] [SerializeField]
+        private float timerDuration = 100f;
 
         [Header("Display Settings")]
         [Tooltip("Offset from this panel's origin at which the timer label is placed (local space).")]
-        [SerializeField] private Vector3 displayOffset = new(0f, 0.08f, 0f);
-        [SerializeField] private float fontSize = 0.012f;
+        [SerializeField]
+        private Vector3 displayOffset = new(0f, 0.08f, 0f);
+
+        [SerializeField] private float fontSize = 0.1f;
         [SerializeField] private Color textColor = Color.white;
 
         [Header("References")]
         [Tooltip("Assign CenterEyeAnchor so the timer display faces the player's head.")]
-        [SerializeField] private Transform centerEyeAnchor;
+        [SerializeField]
+        private Transform centerEyeAnchor;
 
         // ── Runtime state ──────────────────────────────────────────────────────────
         private GameObject displayRoot;
@@ -28,7 +31,7 @@ namespace Interfaces.UI
         private Coroutine timerCoroutine;
 
         // ── Events ─────────────────────────────────────────────────────────────────
-        public event System.Action OnTimerFinished;
+        public event Action OnTimerFinished;
 
         // ── Unity ──────────────────────────────────────────────────────────────────
 
@@ -46,7 +49,7 @@ namespace Interfaces.UI
 
             Vector3 direction = centerEyeAnchor.position - displayRoot.transform.position;
             if (direction.sqrMagnitude > 0.0001f)
-                displayRoot.transform.rotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
+                displayRoot.transform.rotation = Quaternion.LookRotation(-direction.normalized, Vector3.up);
         }
 
         // ── Public API ─────────────────────────────────────────────────────────────
