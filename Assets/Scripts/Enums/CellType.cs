@@ -2,5 +2,6 @@ public enum CellType
 {
     Obstacle,
     Traversable,
-    Blocked
+    Blocked,
+    SpawnPoint
 }
