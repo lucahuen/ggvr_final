@@ -30,6 +30,7 @@ TagManager:
   - Environment
   - Water
   - UI
+  - Overlay UI
   - SpellTarget
   - Enemy
   - 
