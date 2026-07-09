@@ -74,8 +74,10 @@ public class Enemy : MonoBehaviour, IEnemy
 		currentHealth = Mathf.Max(0f, currentHealth - damage);
 
 		if (IsDead())
-			OnDeath?.Invoke(this);	
+		{
+			OnDeath?.Invoke(this);
 			Destroy(gameObject);
+		}
 	}
 
 	public bool IsDead()
