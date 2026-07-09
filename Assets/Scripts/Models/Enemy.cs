@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /**
@@ -86,11 +87,11 @@ public class Enemy : MonoBehaviour, IEnemy
 	}
 
 	/**
-	 * \brief Moves this enemy one grid cell closer to the given destination, provided it is
-	 *        this enemy's turn to act. Steps along whichever axis (x or y) currently has the
-	 *        larger remaining distance to the destination; if that cell isn't available, it
-	 *        falls back to stepping along the other axis instead. Does nothing if the enemy
-	 *        is already on the destination cell or if no free adjacent cell moves it closer.
+	 * \brief Moves this enemy ONE grid cell closer to the destination using ONLY cardinal
+	 *        steps (up, down, left, right). The step is chosen from exactly two candidates:
+	 *        a horizontal step and a vertical step. The axis with the larger remaining
+	 *        distance is tried first; if blocked, it falls back to the other axis.
+	 *        It is impossible for this method to move diagonally.
 	 * \param destination The target grid coordinate to move towards.
 	 * \param gridManager The grid manager used to look up the enemy's current position and
 	 *        to perform/validate the move.
@@ -105,32 +106,217 @@ public class Enemy : MonoBehaviour, IEnemy
 		int dx = destination.x - current.x;
 		int dy = destination.y - current.y;
 
-		Vector2Int primaryStep;
-		Vector2Int secondaryStep;
-
-		if (Mathf.Abs(dx) >= Mathf.Abs(dy))
-		{
-			primaryStep = new Vector2Int(current.x + Math.Sign(dx), current.y);
-			secondaryStep = new Vector2Int(current.x, current.y + Math.Sign(dy));
-		}
-		else
-		{
-			primaryStep = new Vector2Int(current.x, current.y + Math.Sign(dy));
-			secondaryStep = new Vector2Int(current.x + Math.Sign(dx), current.y);
-		}
+		// These are the ONLY two steps ever considered. Each changes exactly ONE axis.
+		Vector2Int horizontalStep = new Vector2Int(current.x + Math.Sign(dx), current.y);
+		Vector2Int verticalStep   = new Vector2Int(current.x, current.y + Math.Sign(dy));
 
 		Vector2Int next = current;
 
-		if (gridManager.isCellAvailable(primaryStep.x, primaryStep.y))
-			next = primaryStep;
-		else if (secondaryStep != current && gridManager.isCellAvailable(secondaryStep.x, secondaryStep.y))
-			next = secondaryStep;
+		// Try the axis with the larger delta first. Both steps are strictly cardinal.
+		if (Mathf.Abs(dx) >= Mathf.Abs(dy))
+		{
+			if (gridManager.isCellAvailable(horizontalStep.x, horizontalStep.y))
+				next = horizontalStep;
+			else if (dy != 0 && gridManager.isCellAvailable(verticalStep.x, verticalStep.y))
+				next = verticalStep;
+		}
+		else
+		{
+			if (gridManager.isCellAvailable(verticalStep.x, verticalStep.y))
+				next = verticalStep;
+			else if (dx != 0 && gridManager.isCellAvailable(horizontalStep.x, horizontalStep.y))
+				next = horizontalStep;
+		}
 
 		if (next != current)
 		{
 			gridManager.MoveUnitByID(enemyID, next.x, next.y);
 			transform.position = gridManager.GetWorldPositionByUnitID(enemyID);
 		}
+	}
+
+	/**
+	 * \brief Decides and performs this enemy's action for the turn: either attack or move,
+	 *        never both. Dispatches to melee or ranged behaviour based on AttackType.
+	 * \param slimePosition The slime's current grid position.
+	 * \param otherEnemyPositions Grid positions of every other active enemy (used for spacing).
+	 * \param gridManager The grid manager used to read/update this enemy's position.
+	 * \param onComplete Callback invoked once the turn's action has finished.
+	*/
+	public void TakeTurn(Vector2Int slimePosition, List<Vector2Int> otherEnemyPositions, IGridManager gridManager, Action onComplete)
+	{
+		Vector2Int current = gridManager.GetUnitPosition(enemyID);
+		if (current.x < 0 || current.y < 0)
+		{
+			Debug.LogWarning($"[Enemy] {enemyName} ({enemyID}) could not be found on the grid, skipping its turn.");
+			onComplete?.Invoke();
+			return;
+		}
+
+		if (attackType == AttackType.Melee)
+			TakeMeleeTurn(current, slimePosition, gridManager, onComplete);
+		else
+			TakeRangedTurn(current, slimePosition, otherEnemyPositions, gridManager, onComplete);
+	}
+
+	/**
+	 * \brief Melee behaviour: attacks if the slime is already within attackRange, otherwise
+	 *        moves one cell closer to it. Never does both in the same turn.
+	*/
+	private void TakeMeleeTurn(Vector2Int current, Vector2Int slimePosition, IGridManager gridManager, Action onComplete)
+	{
+		int distanceToSlime = ManhattanDistance(current, slimePosition);
+
+		if (distanceToSlime <= attackRange)
+		{
+			Debug.Log($"[Enemy] {enemyName} ({enemyID}) melee attacks from {current} (distance {distanceToSlime} <= range {attackRange})");
+			attack(onComplete);
+		}
+		else
+		{
+			Debug.Log($"[Enemy] {enemyName} ({enemyID}) melee moves from {current} towards slime at {slimePosition} (distance {distanceToSlime} > range {attackRange})");
+			MoveTowards(slimePosition, gridManager);
+			onComplete?.Invoke();
+		}
+	}
+
+	/**
+	 * \brief Ranged behaviour, in priority order:
+	 *        1. If another enemy is adjacent (clumped), try to move away from it.
+	 *        2. If it can't move away (boxed in), try to attack instead - but only if the
+	 *           slime is within attackRange.
+	 *        3. If it can neither move away nor attack, it skips its turn entirely.
+	 *        4. If not clumped in the first place, behaves like melee: attacks if the slime
+	 *           is within attackRange, otherwise moves towards it to get into range.
+	 *        Never does more than one of these in the same turn.
+	*/
+	private void TakeRangedTurn(Vector2Int current, Vector2Int slimePosition, List<Vector2Int> otherEnemyPositions, IGridManager gridManager, Action onComplete)
+	{
+		int distanceToClosestEnemy = MinManhattanDistance(current, otherEnemyPositions);
+		bool isClumped = distanceToClosestEnemy <= 1;
+
+		if (isClumped)
+		{
+			if (MoveAwayFromNeighbors(current, otherEnemyPositions, gridManager))
+			{
+				Debug.Log($"[Enemy] {enemyName} ({enemyID}) ranged repositions from {current} to avoid a clump (closest enemy at distance {distanceToClosestEnemy})");
+				onComplete?.Invoke();
+				return;
+			}
+
+			int distanceToSlimeWhileClumped = ManhattanDistance(current, slimePosition);
+			if (distanceToSlimeWhileClumped <= attackRange)
+			{
+				Debug.Log($"[Enemy] {enemyName} ({enemyID}) ranged is boxed in but attacks from {current} (slime within range {attackRange})");
+				attack(onComplete);
+			}
+			else
+			{
+				Debug.Log($"[Enemy] {enemyName} ({enemyID}) ranged is boxed in and slime is out of range, skipping its turn.");
+				onComplete?.Invoke();
+			}
+			return;
+		}
+
+		int distanceToSlime = ManhattanDistance(current, slimePosition);
+		if (distanceToSlime <= attackRange)
+		{
+			Debug.Log($"[Enemy] {enemyName} ({enemyID}) ranged attacks from {current} (distance {distanceToSlime} <= range {attackRange})");
+			attack(onComplete);
+		}
+		else
+		{
+			Debug.Log($"[Enemy] {enemyName} ({enemyID}) ranged moves from {current} towards slime at {slimePosition} to get into range (distance {distanceToSlime} > range {attackRange})");
+			MoveTowards(slimePosition, gridManager);
+			onComplete?.Invoke();
+		}
+	}
+
+	/**
+	 * \brief Moves one grid cell - up, down, left, or right, whichever maximizes distance
+	 *        to the closest other enemy. Does nothing if no available neighbour improves
+	 *        on the current spacing (e.g. boxed in).
+	 * \param current This enemy's current grid position.
+	 * \param otherEnemyPositions Grid positions of every other active enemy.
+	 * \param gridManager The grid manager used to validate and perform the move.
+	 * \return True if the enemy actually moved, false if it stayed put.
+	*/
+	private bool MoveAwayFromNeighbors(Vector2Int current, List<Vector2Int> otherEnemyPositions, IGridManager gridManager)
+	{
+		Vector2Int[] candidates =
+		{
+			new Vector2Int(current.x + 1, current.y),
+			new Vector2Int(current.x - 1, current.y),
+			new Vector2Int(current.x, current.y + 1),
+			new Vector2Int(current.x, current.y - 1)
+		};
+
+		Vector2Int bestCell = current;
+		int bestDistance = MinManhattanDistance(current, otherEnemyPositions);
+
+		foreach (Vector2Int candidate in candidates)
+		{
+			if (!gridManager.isCellAvailable(candidate.x, candidate.y))
+				continue;
+
+			int candidateDistance = MinManhattanDistance(candidate, otherEnemyPositions);
+			if (candidateDistance > bestDistance)
+			{
+				bestDistance = candidateDistance;
+				bestCell = candidate;
+			}
+		}
+
+		if (bestCell != current)
+		{
+			gridManager.MoveUnitByID(enemyID, bestCell.x, bestCell.y);
+			transform.position = gridManager.GetWorldPositionByUnitID(enemyID);
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * \brief The smallest Manhattan (cross-only, no diagonals) distance from a position
+	 *        to any position in a list.
+	 * \param position The position to measure from.
+	 * \param others Positions to measure against.
+	 * \return int.MaxValue if the list is empty or null, otherwise the smallest distance found.
+	*/
+	private static int MinManhattanDistance(Vector2Int position, List<Vector2Int> others)
+	{
+		if (others == null || others.Count == 0)
+			return int.MaxValue;
+
+		int min = int.MaxValue;
+		foreach (Vector2Int other in others)
+		{
+			int distance = ManhattanDistance(position, other);
+			if (distance < min)
+				min = distance;
+		}
+		return min;
+	}
+
+	/**
+	 * \brief Manhattan (cross/orthogonal-only) distance between two grid cells: diagonal
+	 *        neighbours are distance 2, not 1, so only up/down/left/right count as adjacent.
+	*/
+	private static int ManhattanDistance(Vector2Int a, Vector2Int b)
+	{
+		return Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
+	}
+
+	/**
+	 * \brief Chebyshev (chessboard) distance between two grid cells: treats diagonal
+	 *        neighbours as distance 1, same as orthogonal neighbours. Kept for reference
+	 *        but no longer used for attack range; Manhattan distance is used instead so
+	 *        diagonal tiles are not considered in range.
+	*/
+	private static int ChebyshevDistance(Vector2Int a, Vector2Int b)
+	{
+		return Mathf.Max(Mathf.Abs(a.x - b.x), Mathf.Abs(a.y - b.y));
 	}
 
 	/**

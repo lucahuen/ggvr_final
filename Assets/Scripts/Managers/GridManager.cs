@@ -118,7 +118,8 @@ public class GridManager : IGridManager
     */
     public int UnitOnCell(int x, int y)
     {
-        if (grid.InBounds(x, y) && grid.GetCell(x, y).cellType == CellType.Traversable)
+        if (grid.InBounds(x, y) &&
+            (grid.GetCell(x, y).cellType == CellType.Traversable || grid.GetCell(x, y).cellType == CellType.SpawnPoint))
             return grid.GetCell(x, y).objectID;
         return -1;
     }
@@ -349,7 +350,7 @@ public class GridManager : IGridManager
             for (int y = 0; y < grid.Height; y++)
             {
                 Cell cell = grid.GetCell(x, y);
-                if (cell.cellType == CellType.Traversable && cell.objectID == objectID)
+                if ((cell.cellType == CellType.Traversable || cell.cellType == CellType.SpawnPoint) && cell.objectID == objectID)
                     return new Vector2Int(x, y);
             }
         return new Vector2Int(-1, -1);

@@ -60,6 +60,19 @@ public class GameManager : MonoBehaviour, IGameManager
             gridView.OnCellSelected += HandleCellSelected;
         }
 
+        // Waits one frame before starting the game loop so that every other component's
+        // own Start() (e.g. wave/enemy spawners registering enemies with EnemyManager)
+        // has already run, regardless of script execution order. Without this, the very
+        // first enemy turn can fire before any enemies have been registered yet.
+        StartCoroutine(BeginGameNextFrame());
+    }
+
+    /**
+     * \brief Waits a single frame, then starts the game loop.
+    */
+    private IEnumerator BeginGameNextFrame()
+    {
+        yield return null;
         StartGame();
     }
 
