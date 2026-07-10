@@ -14,15 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaveData
   entries:
   - enemyType: 0
-    element: 0
-    count: 2
+    element: 3
+    count: 3
     delayBefore: 0
   - enemyType: 0
     element: 2
     count: 3
-    delayBefore: 5
+    delayBefore: 1
   - enemyType: 0
-    element: 3
+    element: 2
+    count: 1
+    delayBefore: 1
+  - enemyType: 0
+    element: 2
     count: 2
-    delayBefore: 10
-  timeBetweenWaves: 3
+    delayBefore: 2
+  turnsBetweenWaves: 3

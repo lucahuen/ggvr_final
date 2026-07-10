@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,7 +8,7 @@ public class WaveTestKiller : MonoBehaviour
     {
         if (Keyboard.current.kKey.wasPressedThisFrame)
         {
-            foreach (var enemy in FindObjectsByType<Enemy>(FindObjectsInactive.Exclude))
+            foreach (var enemy in FindObjectsByType<Enemy>())
                 enemy.TakeDamage(99999f, ElementType.Fire);
         }
     }

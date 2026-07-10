@@ -60,6 +60,10 @@ public class MockGameManager : MonoBehaviour
             else
                 Debug.LogWarning("[MockGameManager] No WaveManager assigned.");
         }
+        if (Keyboard.current.tKey.wasPressedThisFrame)
+        {
+            waveManager.NextTurn();
+        }
     }
 
     /**
