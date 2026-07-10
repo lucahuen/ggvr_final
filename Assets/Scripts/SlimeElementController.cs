@@ -12,7 +12,7 @@ public class SlimeElementController : MonoBehaviour
 
     [Header("Transition Settings")]
     [Tooltip("Duration of element change in seconds.")]
-    [SerializeField] private float transitionDuration = 0.4f;
+    [SerializeField] private float transitionDuration = 0.5f;
 
     private Coroutine transitionCoroutine;
     private Color activeColor;
@@ -48,50 +48,13 @@ public class SlimeElementController : MonoBehaviour
     }
 
 
-    [SerializeField] private float randomSwitchInterval = 4f;
-    private float randomSwitchTimer = 0f;
-
-    private void Update()
-    {
-        randomSwitchTimer += Time.deltaTime;
-
-        if (randomSwitchTimer >= randomSwitchInterval)
-        {
-            randomSwitchTimer = 0f;
-            SetElement(GetRandomDifferentElement(currentElement));
-        }
-    }
-
-
     public ElementType GetCurrentElement()
     {
         return currentElement;
     }
 
 
-    // Debug purpose
-    private ElementType GetRandomDifferentElement(ElementType exclude)
-    {
-        Array values = Enum.GetValues(typeof(ElementType));
-
-        if (values.Length <= 1)
-        {
-            return exclude;
-        }
-
-        ElementType candidate;
-        do
-        {
-            candidate = (ElementType)values.GetValue(UnityEngine.Random.Range(0, values.Length));
-        }
-        while (candidate == exclude);
-
-        return candidate;
-    }
-
-
-
-    private void SetElement(ElementType newElement)
+    public void SetElement(ElementType newElement)
     {
         Debug.Log($"Changing element from {currentElement} to {newElement}");
         if (currentElement == newElement) return;

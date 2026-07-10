@@ -9,7 +9,7 @@ public class SlimeLifeController : MonoBehaviour
     private float currentHealth;
 
     [Header("Damage Settings")]
-    [SerializeField] private string attackTag = "EnemyAttack";
+    [SerializeField] private string attackerTag = "EnemyAttack";
 
     private SlimeElementController elementController;
     void Start()
@@ -22,12 +22,10 @@ public class SlimeLifeController : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        // Check if the object that entered our bubble is an enemy bullet
-        if (collision.gameObject.CompareTag(attackTag))
+        if (collision.gameObject.CompareTag(attackerTag))
         {
-            Debug.LogWarning("SlimeLifeController: Collision with Enemy Bullet detected");
+            Debug.LogWarning("SlimeLifeController: Collision with Enemy Bullet detected, THE ELEMENT OF THE ATTACKER IS RANDOM");
             TakeDamage(elementController.GetCurrentElement(), ElementExtensions.GetRandomElement());
-            // Destroy the bullet object so it doesn't pass through and hit multiple times
             Destroy(collision.gameObject);
         }
     }
@@ -35,8 +33,6 @@ public class SlimeLifeController : MonoBehaviour
 
     public void TakeDamage(ElementType slime, ElementType attacker, float baseDamage = 10)
     {
-        Debug
-            .LogWarning($"SlimeLifeController: TakeDamage called with slime element {slime}, attacker element {attacker}, base damage {baseDamage}");
         float damageAmount = baseDamage * attacker.GetDamageMultiplierOnAttacking(slime);
         currentHealth -= damageAmount;
         Debug.LogWarning($"SlimeLifeController: Damage taken {damageAmount}, current health {currentHealth}");
