@@ -9,12 +9,9 @@ public class SlimeLifeController : MonoBehaviour
     private float currentHealth;
 
     [Header("Damage Settings")]
-    public string bulletTag = "EnemyBullet";
+    [SerializeField] private string attackTag = "EnemyAttack";
 
     private SlimeElementController elementController;
-
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         currentHealth = maxHealth;
@@ -26,29 +23,23 @@ public class SlimeLifeController : MonoBehaviour
     private void OnCollisionEnter(Collision collision)
     {
         // Check if the object that entered our bubble is an enemy bullet
-        if (collision.gameObject.CompareTag(bulletTag))
+        if (collision.gameObject.CompareTag(attackTag))
         {
-            TakeDamage();
-
+            Debug.LogWarning("SlimeLifeController: Collision with Enemy Bullet detected");
+            TakeDamage(elementController.GetCurrentElement(), ElementExtensions.GetRandomElement());
             // Destroy the bullet object so it doesn't pass through and hit multiple times
             Destroy(collision.gameObject);
         }
     }
 
-    private float calculateDamageAmount()
-    {
-        Debug.LogWarning("calculateDamageAmount in SlimeLifeController is not implemented yet");
-        // Placeholder for actual damage calculation logic based on the slime's current element
-        // For now, we will just return a fixed damage amount
-        return 10f; // Example fixed damage amount
-    }
 
-    public void TakeDamage()
+    public void TakeDamage(ElementType slime, ElementType attacker, float baseDamage = 10)
     {
-
-        float damageAmount = calculateDamageAmount();
+        Debug
+            .LogWarning($"SlimeLifeController: TakeDamage called with slime element {slime}, attacker element {attacker}, base damage {baseDamage}");
+        float damageAmount = baseDamage * attacker.GetDamageMultiplierOnAttacking(slime);
         currentHealth -= damageAmount;
-
+        Debug.LogWarning($"SlimeLifeController: Damage taken {damageAmount}, current health {currentHealth}");
         if (currentHealth <= 0f)
         {
             Die();

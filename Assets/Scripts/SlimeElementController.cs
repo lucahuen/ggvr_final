@@ -32,8 +32,6 @@ public class SlimeElementController : MonoBehaviour
     [SerializeField] private ParticleSystem earthParticles;
 
 
-
-
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -64,6 +62,14 @@ public class SlimeElementController : MonoBehaviour
         }
     }
 
+
+    public ElementType GetCurrentElement()
+    {
+        return currentElement;
+    }
+
+
+    // Debug purpose
     private ElementType GetRandomDifferentElement(ElementType exclude)
     {
         Array values = Enum.GetValues(typeof(ElementType));
@@ -85,7 +91,7 @@ public class SlimeElementController : MonoBehaviour
 
 
 
-    public void SetElement(ElementType newElement)
+    private void SetElement(ElementType newElement)
     {
         Debug.Log($"Changing element from {currentElement} to {newElement}");
         if (currentElement == newElement) return;
