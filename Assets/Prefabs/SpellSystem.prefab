@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &573410039444963210
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8226049979452306110}
+  - component: {fileID: 6903327633508893108}
+  - component: {fileID: 8581032065120958380}
+  - component: {fileID: 6693531534046624638}
+  - component: {fileID: 4318275123578790046}
+  m_Layer: 0
+  m_Name: SpellSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8226049979452306110
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573410039444963210}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6903327633508893108
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573410039444963210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b829ed26c160c942b7a3dc36d58ff80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpellTargetSelector
+  gazeOrigin: {fileID: 0}
+  maxDistance: 20
+  sphereRadius: 0.35
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 128
+  triggerInteraction: 2
+  selectionTimeout: 5
+--- !u!114 &8581032065120958380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573410039444963210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81263e00c649e1a488387d48f712468b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrackedHandSpellSource
+  hand: {fileID: 0}
+  skeleton: {fileID: 0}
+  requireHighConfidence: 1
+  poseGracePeriod: 0.35
+  preferSkeletonBone: 1
+  usePointerPoseFallback: 1
+  spellSpawnBoneId: 0
+--- !u!114 &6693531534046624638
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573410039444963210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27d3dd211b941d2489cfe2ce01edab66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSpellCaster
+  targetSelector: {fileID: 6903327633508893108}
+  handSource: {fileID: 8581032065120958380}
+  spellDefinitions:
+  - {fileID: 11400000, guid: 7a7726a0c4f301f49b24756eb91fff60, type: 2}
+  - {fileID: 11400000, guid: cdbe48bc34083a64591393ead97aaf62, type: 2}
+  - {fileID: 11400000, guid: f865b5e303ac7b6429d796cda8fce45b, type: 2}
+  - {fileID: 11400000, guid: 6d8c9fb3d74d4cc6a3b2e2c3f1d05d71, type: 2}
+  - {fileID: 11400000, guid: 48403f7f5a534ec6b8c3def9195c5684, type: 2}
+  - {fileID: 11400000, guid: 1a4d0df7baea4c33aa1be70a15d8e5d6, type: 2}
+  selectedMagicElement: 0
+  elementCycleButton: 536870912
+  fireSelectionAura: {fileID: 7455372202216957759, guid: 5357b7f40e1451744886942913efe75f, type: 3}
+  waterSelectionAura: {fileID: 6330053056624616938, guid: 78ab352e15a114204bf5ec278a00b5d8, type: 3}
+  earthSelectionAura: {fileID: 3424929205512600573, guid: 7c8ec04208619864f938daa4a7a712a5, type: 3}
+  airSelectionAura: {fileID: 3081362037621676516, guid: 0e1cda1849280884a99fa85ea45ffbbc, type: 3}
+  selectionAuraPalmOffset: {x: 0, y: -0.025, z: 0.07}
+  selectionAuraEulerOffset: {x: 0, y: 0, z: 0}
+  waterSelectionPalmOffset: {x: 0, y: -0.015, z: 0}
+  waterSelectionEulerOffset: {x: 90, y: 0, z: 0}
+  fireSelectionPalmOffset: {x: 0, y: -0.01, z: 0.045}
+  fireSelectionEulerOffset: {x: 0, y: 0, z: 0}
+  airSelectionPalmOffset: {x: -0.0281, y: -0.0368, z: -0.1141}
+  selectionAuraScale: 0.12
+  fireSelectionAuraScale: 0.1
+  waterSelectionAuraScale: 0.18
+  earthSelectionAuraScale: 0.12
+  airSelectionAuraScale: 0.055
+  selectionAuraDuration: 1
+  selectionAuraFadeDuration: 0.25
+  earthAuraStartTime: 2
+  tileEffectForwardReference: {fileID: 0}
+--- !u!114 &4318275123578790046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573410039444963210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b7d1c4a9f7e4d2f84ac60d1d946ab31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatRoundController
+  onRoundCompleted:
+    m_PersistentCalls:
+      m_Calls: []

@@ -13,8 +13,11 @@ public sealed class SpellProjectileHitProxy : MonoBehaviour
     private LayerMask hitLayers;
     private GameObject linkedVisualObject;
     private GameObject impactVfxPrefab;
+    private bool visualFollowsProxy;
     private bool initialized;
     private SpellType spellType;
+    private ElementType element;
+    private float baseDamage;
 
     /// <summary>
     /// Initializes the projectile hit proxy.
@@ -27,21 +30,28 @@ public sealed class SpellProjectileHitProxy : MonoBehaviour
     /// <param name="visualObject">The visual spell object destroyed on impact.</param>
     /// <param name="impactPrefab">The optional impact VFX spawned on hit.</param>
     public void Initialize(
-    SpellType sourceSpellType,
-    Vector3 moveDirection,
-    float moveSpeed,
-    float radius,
-    float maxLifetime,
-    LayerMask collisionLayers,
-    GameObject visualObject,
-    GameObject impactPrefab)
+        SpellType sourceSpellType,
+        ElementType sourceElement,
+        float sourceBaseDamage,
+        Vector3 moveDirection,
+        float moveSpeed,
+        float radius,
+        float maxLifetime,
+        LayerMask collisionLayers,
+        GameObject visualObject,
+        GameObject impactPrefab,
+        bool shouldVisualFollowProxy)
     {
+        spellType = sourceSpellType;
+        element = sourceElement;
+        baseDamage = Mathf.Max(0f, sourceBaseDamage);
         direction = moveDirection.normalized;
         speed = moveSpeed;
         hitRadius = radius;
         hitLayers = collisionLayers;
         linkedVisualObject = visualObject;
         impactVfxPrefab = impactPrefab;
+        visualFollowsProxy = shouldVisualFollowProxy;
         initialized = true;
 
         destroyTime = maxLifetime > 0f
@@ -83,6 +93,9 @@ public sealed class SpellProjectileHitProxy : MonoBehaviour
         }
 
         transform.position += direction * distance;
+
+        if (visualFollowsProxy && linkedVisualObject != null)
+            linkedVisualObject.transform.position = transform.position;
     }
 
     /// <summary>
@@ -110,10 +123,14 @@ public sealed class SpellProjectileHitProxy : MonoBehaviour
         if (hitCollider == null)
             return;
 
-        ISpellImpactReceiver receiver =
-            hitCollider.GetComponentInParent<ISpellImpactReceiver>();
+        SpellImpact impact = new SpellImpact(
+            spellType,
+            element,
+            baseDamage,
+            impactPoint,
+            gameObject);
 
-        receiver?.ReceiveSpellImpact(spellType, impactPoint);
+        SpellImpactDispatcher.Dispatch(hitCollider, impact);
     }
 
     /// <summary>

@@ -12,11 +12,21 @@ public sealed class TrackedHandSpellSource : MonoBehaviour
 
     [Header("Validation")]
     [SerializeField] private bool requireHighConfidence = true;
+    [Min(0f)]
+    [SerializeField] private float poseGracePeriod = 0.35f;
 
     [Header("Pose Selection")]
     [SerializeField] private bool preferSkeletonBone = true;
     [SerializeField] private bool usePointerPoseFallback = true;
     [SerializeField] private OVRSkeleton.BoneId spellSpawnBoneId = OVRSkeleton.BoneId.XRHand_Palm;
+
+    private Pose lastValidPose;
+    private float lastValidPoseTime = float.NegativeInfinity;
+
+    private void Update()
+    {
+        TryCacheCurrentPose();
+    }
 
     /// <summary>
     /// Tries to get a world-space pose for spawning a spell.
@@ -25,21 +35,67 @@ public sealed class TrackedHandSpellSource : MonoBehaviour
     /// <returns>True if a valid hand pose was available.</returns>
     public bool TryGetSpellPose(out Pose pose)
     {
+        if (TryCacheCurrentPose())
+        {
+            pose = lastValidPose;
+            return true;
+        }
+
+        if (Time.unscaledTime - lastValidPoseTime <= poseGracePeriod)
+        {
+            pose = lastValidPose;
+            return true;
+        }
+
         pose = default;
 
+        return false;
+    }
+
+    /// <summary>
+    /// Gets a specific tracked skeleton joint without changing the configured spell bone.
+    /// </summary>
+    public bool TryGetBonePose(OVRSkeleton.BoneId boneId, out Pose pose)
+    {
+        pose = default;
+
+        if (!IsHandUsable() || skeleton == null || !skeleton.IsDataValid || skeleton.Bones == null)
+            return false;
+
+        foreach (OVRBone bone in skeleton.Bones)
+        {
+            if (bone.Id != boneId || bone.Transform == null)
+                continue;
+
+            pose = new Pose(bone.Transform.position, bone.Transform.rotation);
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Stores the latest fully valid hand pose so a short tracking-confidence drop during
+    /// a recognized gesture does not cancel the spell release.
+    /// </summary>
+    /// <returns>True if a current pose was stored.</returns>
+    private bool TryCacheCurrentPose()
+    {
         if (!IsHandUsable())
             return false;
 
-        if (preferSkeletonBone && TryGetSkeletonBonePose(out pose))
-            return true;
+        Pose pose = default;
+        bool foundPose =
+            preferSkeletonBone && TryGetSkeletonBonePose(out pose) ||
+            usePointerPoseFallback && TryGetPointerPose(out pose) ||
+            !preferSkeletonBone && TryGetSkeletonBonePose(out pose);
 
-        if (usePointerPoseFallback && TryGetPointerPose(out pose))
-            return true;
+        if (!foundPose)
+            return false;
 
-        if (!preferSkeletonBone && TryGetSkeletonBonePose(out pose))
-            return true;
-
-        return false;
+        lastValidPose = pose;
+        lastValidPoseTime = Time.unscaledTime;
+        return true;
     }
 
     /// <summary>

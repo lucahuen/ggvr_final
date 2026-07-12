@@ -99,6 +99,7 @@ StyleCopReport.xml
 *.pidb
 *.svclog
 *.scc
+/.vscode
 
 # Chutzpah Test files
 _Chutzpah*
@@ -595,3 +596,4 @@ InitTestScene*.unity*
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
 /.idea/
+AGENTS.md

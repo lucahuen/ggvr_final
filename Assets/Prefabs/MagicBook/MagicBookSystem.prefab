@@ -90,6 +90,7 @@ MonoBehaviour:
   - {fileID: 1602236924553175243}
   - {fileID: 2184730769519517600}
   enableGesturesOnlyWhenOpen: 1
+  enableElementSwipesOutsidePageMode: 0
 --- !u!114 &8438320005827299503
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -133,8 +134,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MagicBookOvrToggleInput
   bookController: {fileID: 7014155109496490838}
+  pageController: {fileID: 8438320005827299503}
   toggleButton: 512
   controller: 1
+  pageModeButton: 1024
+  pageStickThreshold: 0.65
+  pageRepeatInterval: 0.3
+  leftStickMovementBehaviours: []
 --- !u!114 &4671884352339843925
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -600,7 +606,7 @@ MonoBehaviour:
   faceHeadYawOnly: 1
   facingEulerOffset: {x: 0, y: 180, z: 0}
   followOnlyWhenVisible: 0
-  followSmoothing: 30
+  followSmoothing: 0
 --- !u!1 &5030962201113263536
 GameObject:
   m_ObjectHideFlags: 0
@@ -1763,6 +1769,34 @@ PrefabInstance:
       propertyPath: m_Name
       value: WristDownWorld
       objectReference: {fileID: 0}
+    - target: {fileID: 1125734649048116097, guid: 740b5ee262c98df4381adba974c8f978, type: 3}
+      propertyPath: _minVelocity
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1125734649048116097, guid: 740b5ee262c98df4381adba974c8f978, type: 3}
+      propertyPath: _thresholdWidth
+      value: 0.08
+      objectReference: {fileID: 0}
+    - target: {fileID: 1125734649048116097, guid: 740b5ee262c98df4381adba974c8f978, type: 3}
+      propertyPath: _minTimeInState
+      value: 0.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 1125734648421536958, guid: 740b5ee262c98df4381adba974c8f978, type: 3}
+      propertyPath: _degreesPerSecond
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 1125734648421536958, guid: 740b5ee262c98df4381adba974c8f978, type: 3}
+      propertyPath: _thresholdWidth
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 1125734649379851868, guid: 740b5ee262c98df4381adba974c8f978, type: 3}
+      propertyPath: _stepsToActivate.Array.data[1]._minActiveTime
+      value: 0.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1125734649379851868, guid: 740b5ee262c98df4381adba974c8f978, type: 3}
+      propertyPath: _stepsToActivate.Array.data[1]._maxStepTime
+      value: 1.2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1840,9 +1874,9 @@ MonoBehaviour:
   _whenSelected:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 8438320005827299503}
-        m_TargetAssemblyTypeName: MagicBookPageController, Assembly-CSharp
-        m_MethodName: ShowPreviousSpread
+      - m_Target: {fileID: 7014155109496490838}
+        m_TargetAssemblyTypeName: MagicBookController, Assembly-CSharp
+        m_MethodName: HandlePreviousSwipe
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1915,6 +1949,34 @@ PrefabInstance:
       propertyPath: _jointDeltaProvider
       value: 
       objectReference: {fileID: 1279448148764100030}
+    - target: {fileID: 1125734649048116097, guid: 740b5ee262c98df4381adba974c8f978, type: 3}
+      propertyPath: _minVelocity
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1125734649048116097, guid: 740b5ee262c98df4381adba974c8f978, type: 3}
+      propertyPath: _thresholdWidth
+      value: 0.08
+      objectReference: {fileID: 0}
+    - target: {fileID: 1125734649048116097, guid: 740b5ee262c98df4381adba974c8f978, type: 3}
+      propertyPath: _minTimeInState
+      value: 0.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 1125734648421536958, guid: 740b5ee262c98df4381adba974c8f978, type: 3}
+      propertyPath: _degreesPerSecond
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 1125734648421536958, guid: 740b5ee262c98df4381adba974c8f978, type: 3}
+      propertyPath: _thresholdWidth
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 1125734649379851868, guid: 740b5ee262c98df4381adba974c8f978, type: 3}
+      propertyPath: _stepsToActivate.Array.data[1]._minActiveTime
+      value: 0.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 1125734649379851868, guid: 740b5ee262c98df4381adba974c8f978, type: 3}
+      propertyPath: _stepsToActivate.Array.data[1]._maxStepTime
+      value: 1.2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1992,9 +2054,9 @@ MonoBehaviour:
   _whenSelected:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 8438320005827299503}
-        m_TargetAssemblyTypeName: MagicBookPageController, Assembly-CSharp
-        m_MethodName: ShowNextSpread
+      - m_Target: {fileID: 7014155109496490838}
+        m_TargetAssemblyTypeName: MagicBookController, Assembly-CSharp
+        m_MethodName: HandleNextSwipe
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

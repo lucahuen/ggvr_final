@@ -10,5 +10,5 @@ public class WaveEntry
     public EnemyType enemyType;
     public ElementType element;
     public int count;
-    public float delayBefore;
+    public int delayBefore;
 }

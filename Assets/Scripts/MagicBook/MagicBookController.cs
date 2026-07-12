@@ -1,3 +1,4 @@
+using System;
 using Oculus.Interaction;
 using UnityEngine;
 
@@ -10,6 +11,8 @@ public sealed class MagicBookController : MonoBehaviour
     [Header("References")]
     [Tooltip("Visual controller for the book model, summon animation, scale/spin transition, and custom page visibility.")]
     [SerializeField] private MagicBookAppearanceView appearanceView;
+    [SerializeField] private MagicBookPageController pageController;
+    [SerializeField] private PlayerSpellCaster spellCaster;
 
     [Header("Transition")]
     [Tooltip("Duration in seconds for opening or closing the book.")]
@@ -26,19 +29,27 @@ public sealed class MagicBookController : MonoBehaviour
     [Tooltip("If enabled, swipe gesture events are blocked until the book is fully open.")]
     [SerializeField] private bool enableGesturesOnlyWhenOpen = true;
 
+    [Tooltip("Allows book swipe poses to change the selected magic element while page mode is disabled, including while the book is closed.")]
+    [SerializeField] private bool enableElementSwipesOutsidePageMode = false;
+
     private float progress;
     private bool wantsOpen;
+    private bool isPageMode;
 
     public float Progress => progress;
     public bool WantsOpen => wantsOpen;
     public bool IsOpen => wantsOpen && progress >= 0.999f;
     public bool IsVisible => wantsOpen || progress > 0.001f;
+    public bool IsPageMode => isPageMode;
+
+    public event Action<bool> PageModeChanged;
 
     /// <summary>
     /// Initializes the book state.
     /// </summary>
     private void Awake()
     {
+        ResolveReferences();
         wantsOpen = openOnStart;
         progress = openOnStart ? 1f : 0f;
 
@@ -108,6 +119,9 @@ public sealed class MagicBookController : MonoBehaviour
     /// <param name="open">True to open the book, false to close it.</param>
     public void SetOpen(bool open)
     {
+        if (!open)
+            SetPageMode(false);
+
         wantsOpen = open;
 
         ApplyGestureAvailability(false);
@@ -120,15 +134,76 @@ public sealed class MagicBookController : MonoBehaviour
     }
 
     /// <summary>
+    /// Toggles controller and gesture swipes between page turning and magic selection.
+    /// </summary>
+    public void TogglePageMode()
+    {
+        SetPageMode(!isPageMode);
+    }
+
+    /// <summary>
+    /// Enables or disables page mode. Page mode cannot remain active while the book is closed.
+    /// </summary>
+    /// <param name="enabled">True to route swipes and the left stick to page turning.</param>
+    public void SetPageMode(bool enabled)
+    {
+        bool nextValue = enabled && wantsOpen;
+
+        if (isPageMode == nextValue)
+            return;
+
+        isPageMode = nextValue;
+        ApplyGestureAvailability(false);
+        PageModeChanged?.Invoke(isPageMode);
+    }
+
+    /// <summary>
+    /// Handles a next-direction hand swipe according to the current interaction mode.
+    /// </summary>
+    public void HandleNextSwipe()
+    {
+        ResolveReferences();
+
+        if (isPageMode)
+        {
+            pageController?.ShowNextSpread();
+            return;
+        }
+
+        if (enableElementSwipesOutsidePageMode)
+            spellCaster?.SelectNextMagicElement();
+    }
+
+    /// <summary>
+    /// Handles a previous-direction hand swipe according to the current interaction mode.
+    /// </summary>
+    public void HandlePreviousSwipe()
+    {
+        ResolveReferences();
+
+        if (isPageMode)
+        {
+            pageController?.ShowPreviousSpread();
+            return;
+        }
+
+        if (enableElementSwipesOutsidePageMode)
+            spellCaster?.SelectPreviousMagicElement();
+    }
+
+    /// <summary>
     /// Enables book gesture event wrappers only while the book is fully open.
     /// </summary>
     /// <param name="force">If true, applies the active state even if it already matches.</param>
     private void ApplyGestureAvailability(bool force)
     {
-        if (!enableGesturesOnlyWhenOpen || gestureEventWrappers == null)
+        if (gestureEventWrappers == null)
             return;
 
-        bool shouldBeEnabled = IsOpen;
+        bool shouldBeEnabled =
+            !enableGesturesOnlyWhenOpen ||
+            IsOpen ||
+            (enableElementSwipesOutsidePageMode && !isPageMode);
 
         for (int i = 0; i < gestureEventWrappers.Length; i++)
         {
@@ -140,5 +215,14 @@ public sealed class MagicBookController : MonoBehaviour
             if (force || wrapper.enabled != shouldBeEnabled)
                 wrapper.enabled = shouldBeEnabled;
         }
+    }
+
+    private void ResolveReferences()
+    {
+        if (pageController == null)
+            pageController = GetComponent<MagicBookPageController>();
+
+        if (spellCaster == null)
+            spellCaster = FindAnyObjectByType<PlayerSpellCaster>();
     }
 }

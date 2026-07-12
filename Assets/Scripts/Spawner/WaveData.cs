@@ -8,5 +8,5 @@ using UnityEngine;
 public class WaveData : ScriptableObject
 {
     public WaveEntry[] entries;
-    public float timeBetweenWaves = 3f;
+    public int turnsBetweenWaves = 3;
 }

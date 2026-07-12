@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55fc948666af119459d1edd2f88d45c4, type: 3}
+  m_Name: WaterCrystalsSpellDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::SpellDefinition
+  spellType: 3
+  element: 1
+  castMode: 1
+  baseDamage: 5
+  spellPrefab: {fileID: 176822597162087251, guid: 46009f57772e5e743bec9df57a49ed66, type: 3}
+  impactVfxPrefab: {fileID: 0}
+  effectSimulationSpeed: 1.35
+  releaseDelay: 0.15
+  cooldown: 1
+  effectLifetime: 2
+  impactFeedbackDelay: 0.25
+  projectileSpeed: 0
+  projectileHitLayers:
+    serializedVersion: 2
+    m_Bits: 128
+  projectileHitRadius: 0.25
+  projectileVisualFollowsHitProxy: 0
+  spawnPositionOffset: {x: 0, y: 0, z: 0}
+  spawnEulerOffset: {x: 0, y: 0, z: 0}
+  spawnScale: {x: 1, y: 1, z: 1}
+  particleSpatialScale: 0.55

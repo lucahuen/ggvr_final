@@ -7,7 +7,7 @@ using UnityEngine;
  * \brief Represents a single enemy that can move on the grid and waits briefly before
  *        completing its attack.
  */
-public class Enemy : MonoBehaviour, IEnemy
+public class Enemy : MonoBehaviour, IEnemy, ISpellImpactReceiver
 {
 	[SerializeField] private string enemyName;
 	[SerializeField] private int enemyID;
@@ -18,6 +18,22 @@ public class Enemy : MonoBehaviour, IEnemy
 	[SerializeField] private float attackRange;
 	[SerializeField] private float movementSpeed;
 	[SerializeField] private AttackType attackType;
+
+	[Header("Combat Presentation")]
+	[SerializeField] private HealthBar healthBarPrefab;
+	[SerializeField] private Vector3 healthBarLocalPosition = new Vector3(0f, 2.2f, 0f);
+	[SerializeField] private Vector3 targetColliderCenter = new Vector3(0f, 0.9f, 0f);
+	[SerializeField] private float targetColliderHeight = 1.8f;
+	[SerializeField] private float targetColliderRadius = 0.35f;
+	[SerializeField] private Vector3 projectileAimLocalPosition = new Vector3(0f, 1.25f, 0f);
+
+	[Header("Character Animation")]
+	[SerializeField] private Animator characterAnimator;
+	[SerializeField] private AnimationClip idleAnimation;
+	[SerializeField] private AnimationClip spawnAnimation;
+	[SerializeField] private AnimationClip deathAnimation;
+	[SerializeField] private AnimationClip takeDamageAnimation;
+	[SerializeField] private AnimationClip slashAnimation;
 
 	public string EnemyName => enemyName;
 	public int EnemyID => enemyID;
@@ -37,6 +53,25 @@ public class Enemy : MonoBehaviour, IEnemy
      * \brief Fired once when the enemy's health reaches zero, passing this Enemy instance.
     */
     public event Action<Enemy> OnDeath;
+
+    /**
+     * \brief Fired whenever the current health changes.
+     * The first argument is current health and the second is maximum health.
+     */
+	public event Action<float, float> OnHealthChanged;
+
+	private AnimatorOverrideController animationOverrideController;
+	private AnimationClip overrideBaseClip;
+	private bool isDying;
+
+	private void Awake()
+	{
+		if (currentHealth <= 0f && maxHealth > 0f)
+			currentHealth = maxHealth;
+
+		EnsureCombatPresentation();
+		InitializeCharacterAnimation();
+	}
 
     /**
      * \brief Initializes the enemy's stats at runtime. Called by EnemySpawner after instantiation,
@@ -64,6 +99,7 @@ public class Enemy : MonoBehaviour, IEnemy
         this.attackType = attackType;
 
         currentHealth = this.maxHealth;
+		OnHealthChanged?.Invoke(currentHealth, this.maxHealth);
     }
 
 	public void TakeDamage(float amount, ElementType attackerElement)
@@ -71,19 +107,189 @@ public class Enemy : MonoBehaviour, IEnemy
 		if (amount <= 0f || IsDead())
 			return;
 
-		float damage = amount * ElementEffectiveness.getEffectiveness(attackerElement, element);
+		float damage = amount * ElementEffectiveness.GetMultiplier(attackerElement, element);
 		currentHealth = Mathf.Max(0f, currentHealth - damage);
+		OnHealthChanged?.Invoke(currentHealth, maxHealth);
+
+		Debug.Log(
+			$"[Enemy] {enemyName} took {damage:0.##} {attackerElement} damage " +
+			$"({currentHealth:0.##}/{maxHealth:0.##}).");
 
 		if (IsDead())
 		{
 			OnDeath?.Invoke(this);
-			Destroy(gameObject);
+			StartCoroutine(DeathRoutine());
 		}
+		else
+		{
+			PlayTransientAnimation(takeDamageAnimation);
+		}
+	}
+
+	/**
+	 * \brief Applies gameplay data from a spell collision to this enemy.
+	 * \param impact Immutable spell type, element, damage, and hit point data.
+	 */
+	public void ReceiveSpellImpact(SpellImpact impact)
+	{
+		TakeDamage(impact.BaseDamage, impact.Element);
 	}
 
 	public bool IsDead()
 	{
 		return currentHealth <= 0f;
+	}
+
+	private void EnsureCombatPresentation()
+	{
+		int spellTargetLayer = LayerMask.NameToLayer("SpellTarget");
+		int defaultLayer = LayerMask.NameToLayer("Default");
+
+		if (spellTargetLayer >= 0)
+			gameObject.layer = spellTargetLayer;
+
+		if (defaultLayer >= 0)
+			SetChildLayers(transform, defaultLayer);
+
+		Collider targetCollider = GetComponent<Collider>();
+
+		if (targetCollider == null)
+		{
+			CapsuleCollider capsule = gameObject.AddComponent<CapsuleCollider>();
+			capsule.center = targetColliderCenter;
+			capsule.height = Mathf.Max(targetColliderHeight, targetColliderRadius * 2f);
+			capsule.radius = Mathf.Max(0.01f, targetColliderRadius);
+			targetCollider = capsule;
+		}
+
+		HealthBar healthBar = GetComponentInChildren<HealthBar>(includeInactive: true);
+
+		if (healthBar == null && healthBarPrefab != null)
+		{
+			healthBar = Instantiate(healthBarPrefab, transform);
+			healthBar.transform.localPosition = healthBarLocalPosition;
+			healthBar.transform.localRotation = Quaternion.identity;
+		}
+
+		healthBar?.Bind(this);
+
+		SpellTarget spellTarget = GetComponent<SpellTarget>();
+
+		if (spellTarget == null)
+			spellTarget = gameObject.AddComponent<SpellTarget>();
+
+		spellTarget.BindHealthBar(healthBar);
+
+		Transform aimPoint = transform.Find("SpellTargetAimPoint");
+
+		if (aimPoint == null)
+		{
+			GameObject aimPointObject = new GameObject("SpellTargetAimPoint");
+			aimPoint = aimPointObject.transform;
+			aimPoint.SetParent(transform, false);
+		}
+
+		aimPoint.localPosition = projectileAimLocalPosition;
+		spellTarget.BindTargetPoints(aimPoint, transform);
+
+		if (GetComponent<SpellHitFlash>() == null)
+			gameObject.AddComponent<SpellHitFlash>();
+	}
+
+	/**
+	 * \brief Moves every child VFX/model object off the SpellTarget layer. The root capsule
+	 *        is intentionally the only collider seen by gaze selection and projectile casts.
+	 * \param parent Root transform whose children should use the specified layer.
+	 * \param layer Layer assigned to every child object.
+	 */
+	private static void SetChildLayers(Transform parent, int layer)
+	{
+		for (int i = 0; i < parent.childCount; i++)
+		{
+			Transform child = parent.GetChild(i);
+			child.gameObject.layer = layer;
+			SetChildLayers(child, layer);
+		}
+	}
+
+	/**
+	 * \brief Initializes the existing one-state skeleton controller as a runtime override
+	 *        controller, allowing imported FBX clips to be played without changing the model prefab.
+	 */
+	private void InitializeCharacterAnimation()
+	{
+		if (characterAnimator == null)
+			characterAnimator = GetComponentInChildren<Animator>();
+
+		if (characterAnimator == null || characterAnimator.runtimeAnimatorController == null)
+			return;
+
+		AnimationClip[] baseClips = characterAnimator.runtimeAnimatorController.animationClips;
+
+		if (baseClips == null || baseClips.Length == 0)
+			return;
+
+		overrideBaseClip = baseClips[0];
+		animationOverrideController = new AnimatorOverrideController(
+			characterAnimator.runtimeAnimatorController);
+		characterAnimator.runtimeAnimatorController = animationOverrideController;
+
+		if (spawnAnimation != null)
+			PlayTransientAnimation(spawnAnimation);
+		else
+			PlayAnimation(idleAnimation);
+	}
+
+	/**
+	 * \brief Plays a skeleton animation once and restores the idle animation afterward.
+	 * \param clip The imported animation clip to play.
+	 */
+	private void PlayTransientAnimation(AnimationClip clip)
+	{
+		if (clip == null || animationOverrideController == null)
+			return;
+
+		StartCoroutine(PlayTransientAnimationRoutine(clip));
+	}
+
+	private IEnumerator PlayTransientAnimationRoutine(AnimationClip clip)
+	{
+		PlayAnimation(clip);
+		yield return new WaitForSeconds(clip.length);
+
+		if (!isDying)
+			PlayAnimation(idleAnimation);
+	}
+
+	private void PlayAnimation(AnimationClip clip)
+	{
+		if (clip == null || animationOverrideController == null || overrideBaseClip == null)
+			return;
+
+		animationOverrideController[overrideBaseClip.name] = clip;
+		characterAnimator.Rebind();
+		characterAnimator.Play("Base Layer.anim", 0, 0f);
+	}
+
+	private IEnumerator DeathRoutine()
+	{
+		if (isDying)
+			yield break;
+
+		isDying = true;
+		GetComponent<SpellTarget>()?.Invalidate();
+
+		Collider targetCollider = GetComponent<Collider>();
+		if (targetCollider != null)
+			targetCollider.enabled = false;
+
+		if (deathAnimation != null && animationOverrideController != null)
+		{
+			PlayAnimation(deathAnimation);
+			yield return new WaitForSeconds(deathAnimation.length);
+		}
+
+		Destroy(gameObject);
 	}
 
 	/**
@@ -325,6 +531,7 @@ public class Enemy : MonoBehaviour, IEnemy
 	 */
 	public void attack(Action onComplete)
 	{
+		PlayTransientAnimation(slashAnimation);
 		StartCoroutine(AttackRoutine(onComplete));
 	}
 
