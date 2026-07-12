@@ -24,6 +24,7 @@ TagManager:
   - QDSUITextSecondaryInvertedColor
   - QDSUIBackplate
   - EnemyAttack
+  - FxTemporaire
   layers:
   - Default
   - TransparentFX
@@ -34,7 +35,7 @@ TagManager:
   - Overlay UI
   - SpellTarget
   - Enemy
-  - 
+  - Walls
   - 
   - 
   - 

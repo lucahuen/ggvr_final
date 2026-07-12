@@ -39,7 +39,7 @@ public sealed class MagicBookFollowPose : MonoBehaviour
 
     [Tooltip("Higher values follow the anchor faster. Set to 0 for instant follow.")]
     [Min(0f)]
-    [SerializeField] private float followSmoothing = 30f;
+    [SerializeField] private float followSmoothing = 0f;
 
     private bool hasPose;
 

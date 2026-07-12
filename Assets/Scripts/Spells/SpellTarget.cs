@@ -16,6 +16,8 @@ public sealed class SpellTarget : MonoBehaviour, ISpellTarget
 
     [Header("Selection Visual")]
     [SerializeField] private GameObject selectionIndicator;
+    [SerializeField] private bool showSelectionIndicator = false;
+    [SerializeField] private HealthBar healthBar;
 
     [Header("State")]
     [SerializeField] private bool isValidTarget = true;
@@ -23,6 +25,15 @@ public sealed class SpellTarget : MonoBehaviour, ISpellTarget
     public int ObjectId => objectId;
     public Vector2Int GridCell => gridCell;
     public bool IsValidTarget => isValidTarget && isActiveAndEnabled && gameObject.activeInHierarchy;
+
+    private void Awake()
+    {
+        if (healthBar == null)
+            healthBar = GetComponentInChildren<HealthBar>(includeInactive: true);
+
+        if (selectionIndicator != null && !showSelectionIndicator)
+            selectionIndicator.SetActive(false);
+    }
 
     /// <summary>
     /// Gets the point used by projectile spells.
@@ -48,8 +59,32 @@ public sealed class SpellTarget : MonoBehaviour, ISpellTarget
     /// <param name="selected">True to show the indicator; false to hide it.</param>
     public void SetSelected(bool selected)
     {
-        if (selectionIndicator != null)
+        if (selectionIndicator != null && showSelectionIndicator)
             selectionIndicator.SetActive(selected && IsValidTarget);
+
+        healthBar?.SetSelected(selected && IsValidTarget);
+    }
+
+    /// <summary>
+    /// Assigns the health bar used to visualize gaze selection.
+    /// </summary>
+    /// <param name="targetHealthBar">Health bar belonging to this target.</param>
+    public void BindHealthBar(HealthBar targetHealthBar)
+    {
+        healthBar = targetHealthBar;
+    }
+
+    /// <summary>
+    /// Assigns the world-space projectile and ground-effect anchor points for this target.
+    /// </summary>
+    /// <param name="projectileAimPoint">Point aimed at by projectile spells.</param>
+    /// <param name="groundEffectPoint">Point used by target-area spells.</param>
+    public void BindTargetPoints(
+        Transform projectileAimPoint,
+        Transform groundEffectPoint)
+    {
+        aimPoint = projectileAimPoint;
+        tileEffectPoint = groundEffectPoint;
     }
 
     /// <summary>

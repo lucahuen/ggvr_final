@@ -52,9 +52,8 @@ public sealed class SpellHitFlash : MonoBehaviour, ISpellImpactReceiver
     /// <summary>
     /// Handles a spell impact by starting the flash animation.
     /// </summary>
-    /// <param name="spellType">The spell type that caused the impact.</param>
-    /// <param name="impactPoint">The world-space impact point.</param>
-    public void ReceiveSpellImpact(SpellType spellType, Vector3 impactPoint)
+    /// <param name="impact">The spell impact that triggered the feedback.</param>
+    public void ReceiveSpellImpact(SpellImpact impact)
     {
         if (flashCoroutine != null)
             StopCoroutine(flashCoroutine);

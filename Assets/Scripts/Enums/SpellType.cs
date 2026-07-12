@@ -3,7 +3,10 @@
 /// </summary>
 public enum SpellType
 {
-    Ice,
     Fireball,
-    LightningStrike
+    Waterball,
+    Airball,
+    WaterCrystals,
+    Tornado,
+    GroundAoe
 }
