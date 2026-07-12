@@ -152,6 +152,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b743370ac3e4ec2a1668f5455a8ef8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_Dropdown
+--- !u!1 &377621227 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1395966246425688244, guid: 7aa50f412ce57e546bf9fb0e37efe89a, type: 3}
+  m_PrefabInstance: {fileID: 3945136997139151282}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &424075163 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7885548746888211323, guid: 7aa50f412ce57e546bf9fb0e37efe89a, type: 3}
@@ -174,6 +179,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!1 &692162509 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3567095023959383360, guid: 7aa50f412ce57e546bf9fb0e37efe89a, type: 3}
+  m_PrefabInstance: {fileID: 3945136997139151282}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &694111754 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6593373429563268393, guid: 7aa50f412ce57e546bf9fb0e37efe89a, type: 3}
@@ -185,6 +195,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b743370ac3e4ec2a1668f5455a8ef8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_Dropdown
+--- !u!1 &988732802 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8113042853629376150, guid: 7aa50f412ce57e546bf9fb0e37efe89a, type: 3}
+  m_PrefabInstance: {fileID: 3945136997139151282}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1113879405 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7769897898631621310, guid: 7aa50f412ce57e546bf9fb0e37efe89a, type: 3}
@@ -218,165 +233,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!114 &1803764015 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5682923139947891051, guid: 7aa50f412ce57e546bf9fb0e37efe89a, type: 3}
+--- !u!1 &1262703227 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5323366473960728137, guid: 7aa50f412ce57e546bf9fb0e37efe89a, type: 3}
   m_PrefabInstance: {fileID: 3945136997139151282}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7b743370ac3e4ec2a1668f5455a8ef8a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_Dropdown
---- !u!114 &1966551421 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6840139985373980093, guid: 7aa50f412ce57e546bf9fb0e37efe89a, type: 3}
-  m_PrefabInstance: {fileID: 3945136997139151282}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!114 &2013173757 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-  m_PrefabInstance: {fileID: 1057414729571179824}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5a2690e893a22354893ed6580fa4585d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
---- !u!1001 &1057414729571179824
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3978458109325258639, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: m_Name
-      value: SessionQuestionnaireManager
-      objectReference: {fileID: 0}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: panelAge
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: panelGender
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: warningText
-      value: 
-      objectReference: {fileID: 322009365}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: ageValueText
-      value: 
-      objectReference: {fileID: 208907156}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: panelSummary
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: ageInputField
-      value: 
-      objectReference: {fileID: 424075163}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: genderDropdown
-      value: 
-      objectReference: {fileID: 694111754}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: genderValueText
-      value: 
-      objectReference: {fileID: 1113879405}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: panelHandedness
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: expVRGamesDropdown
-      value: 
-      objectReference: {fileID: 1803764015}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: handednessDropdown
-      value: 
-      objectReference: {fileID: 1176899990}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: expVRGamesValueText
-      value: 
-      objectReference: {fileID: 498954651}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: handednessValueText
-      value: 
-      objectReference: {fileID: 1227632631}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: panelExperienceVRGames
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: expHandGesturesDropdown
-      value: 
-      objectReference: {fileID: 347214768}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: expHandGesturesValueText
-      value: 
-      objectReference: {fileID: 1966551421}
-    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
-      propertyPath: panelExperienceHandGestures
-      value: 
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
---- !u!1001 &1262060568542456199
+--- !u!1001 &1366857897
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -433,6 +295,174 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 75f19cf7d8d37014394c7b9b76cfd876, type: 3}
+--- !u!1 &1538466509 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8047382952983316359, guid: 7aa50f412ce57e546bf9fb0e37efe89a, type: 3}
+  m_PrefabInstance: {fileID: 3945136997139151282}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1803764015 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5682923139947891051, guid: 7aa50f412ce57e546bf9fb0e37efe89a, type: 3}
+  m_PrefabInstance: {fileID: 3945136997139151282}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b743370ac3e4ec2a1668f5455a8ef8a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_Dropdown
+--- !u!114 &1966551421 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6840139985373980093, guid: 7aa50f412ce57e546bf9fb0e37efe89a, type: 3}
+  m_PrefabInstance: {fileID: 3945136997139151282}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &2013173757 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+  m_PrefabInstance: {fileID: 1057414729571179824}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a2690e893a22354893ed6580fa4585d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+--- !u!1 &2056611499 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6541561106747336308, guid: 7aa50f412ce57e546bf9fb0e37efe89a, type: 3}
+  m_PrefabInstance: {fileID: 3945136997139151282}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1057414729571179824
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3699128638884010018, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3978458109325258639, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: m_Name
+      value: SessionQuestionnaireManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: panelAge
+      value: 
+      objectReference: {fileID: 1262703227}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: panelGender
+      value: 
+      objectReference: {fileID: 988732802}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: warningText
+      value: 
+      objectReference: {fileID: 322009365}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: ageValueText
+      value: 
+      objectReference: {fileID: 208907156}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: panelSummary
+      value: 
+      objectReference: {fileID: 1538466509}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: ageInputField
+      value: 
+      objectReference: {fileID: 424075163}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: genderDropdown
+      value: 
+      objectReference: {fileID: 694111754}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: genderValueText
+      value: 
+      objectReference: {fileID: 1113879405}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: panelHandedness
+      value: 
+      objectReference: {fileID: 692162509}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: expVRGamesDropdown
+      value: 
+      objectReference: {fileID: 1803764015}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: handednessDropdown
+      value: 
+      objectReference: {fileID: 1176899990}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: expVRGamesValueText
+      value: 
+      objectReference: {fileID: 498954651}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: handednessValueText
+      value: 
+      objectReference: {fileID: 1227632631}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: panelExperienceVRGames
+      value: 
+      objectReference: {fileID: 2056611499}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: expHandGesturesDropdown
+      value: 
+      objectReference: {fileID: 347214768}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: expHandGesturesValueText
+      value: 
+      objectReference: {fileID: 1966551421}
+    - target: {fileID: 8502978714121476494, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
+      propertyPath: panelExperienceHandGestures
+      value: 
+      objectReference: {fileID: 377621227}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 033aede2ff1ce1643b573154a5ba11c1, type: 3}
 --- !u!1001 &3945136997139151282
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -883,7 +913,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5999761519531486179, guid: 7aa50f412ce57e546bf9fb0e37efe89a, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 1.016
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5999761519531486179, guid: 7aa50f412ce57e546bf9fb0e37efe89a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -1312,6 +1342,6 @@ SceneRoots:
   - {fileID: 7470633746354808784}
   - {fileID: 1057414729571179824}
   - {fileID: 3945136997139151282}
-  - {fileID: 1262060568542456199}
   - {fileID: 5321691547140036754}
   - {fileID: 5503467970669383518}
+  - {fileID: 1366857897}
