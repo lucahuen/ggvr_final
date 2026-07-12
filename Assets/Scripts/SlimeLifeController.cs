@@ -4,7 +4,7 @@ public class SlimeLifeController : MonoBehaviour
 {
 
     [Header("Health Settings")]
-    public float maxHealth = 100f;
+    public float maxHealth = 20;
     private float currentHealth;
 
     [Header("Damage Settings")]
@@ -23,8 +23,10 @@ public class SlimeLifeController : MonoBehaviour
     {
         if (collision.gameObject.CompareTag(attackerTag))
         {
-            Debug.LogWarning("SlimeLifeController: Collision with Enemy Bullet detected, THE ELEMENT OF THE ATTACKER IS RANDOM");
-            TakeDamage(elementController.GetCurrentElement(), ElementExtensions.GetRandomElement());
+            ElementType attackerElement = ElementExtensions.GetRandomElement();
+            Debug.LogWarning("SlimeLifeController: Collision with Enemy Bullet detected, " +
+                $"THE ELEMENT OF THE ATTACKER IS RANDOM GENERATED ({attackerElement})");
+            TakeDamage(elementController.GetCurrentElement(), attackerElement);
             Destroy(collision.gameObject);
         }
     }

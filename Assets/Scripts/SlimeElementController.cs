@@ -56,7 +56,7 @@ public class SlimeElementController : MonoBehaviour
 
     public void SetElement(ElementType newElement)
     {
-        Debug.Log($"Changing element from {currentElement} to {newElement}");
+        Debug.Log($"Changing slime element from {currentElement} to {newElement}");
         if (currentElement == newElement) return;
 
         currentElement = newElement;

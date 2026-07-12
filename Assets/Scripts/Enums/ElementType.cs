@@ -71,4 +71,5 @@ public static class ElementExtensions
         var values = (ElementType[])Enum.GetValues(typeof(ElementType));
         return values[UnityEngine.Random.Range(0, values.Length)];
     }
+
 }
