@@ -60,19 +60,6 @@ public class GameManager : MonoBehaviour, IGameManager
             gridView.OnCellSelected += HandleCellSelected;
         }
 
-        // Waits one frame before starting the game loop so that every other component's
-        // own Start() (e.g. wave/enemy spawners registering enemies with EnemyManager)
-        // has already run, regardless of script execution order. Without this, the very
-        // first enemy turn can fire before any enemies have been registered yet.
-        StartCoroutine(BeginGameNextFrame());
-    }
-
-    /**
-     * \brief Waits a single frame, then starts the game loop.
-    */
-    private IEnumerator BeginGameNextFrame()
-    {
-        yield return null;
         StartGame();
     }
 
@@ -146,13 +133,14 @@ public class GameManager : MonoBehaviour, IGameManager
 
     /**
      * \brief Coroutine that advances through the enemy, player, and resolve phases.
+     *        Each phase is explicitly stepped through in order.
      */
     private IEnumerator GameLoop()
     {
         while(true)
         {
+            // Enemy phase
             ExecuteNextTurn();
-
             yield return new WaitUntil(() => isEnemyTurnComplete || !isTimerRunning);
 
             if (!isTimerRunning)
@@ -160,8 +148,8 @@ public class GameManager : MonoBehaviour, IGameManager
                 yield break;
             }
 
+            // Player phase
             ExecuteNextTurn();
-
             yield return new WaitUntil(() => isPlayerTurnComplete || !isTimerRunning);
 
             if (!isTimerRunning)
@@ -169,6 +157,9 @@ public class GameManager : MonoBehaviour, IGameManager
                 yield break;
             }
 
+            // Resolve phase
+            ExecuteNextTurn();
+            // Resolve is instant; no wait required
         }
     }
 
@@ -198,13 +189,13 @@ public class GameManager : MonoBehaviour, IGameManager
     }
 
     /**
-     * \brief Resolve the current turn and end the game.
+     * \brief Resolve the current turn. Does NOT advance the turn index itself;
+     *        the GameLoop handles that on the next iteration.
      */
     public void ResolvePhase()
     {
         Debug.Log($"[GameManager] Resolving turn");
         currentPhase = TurnPhase.Resolve;
-        ExecuteNextTurn();
     }
 
     /**

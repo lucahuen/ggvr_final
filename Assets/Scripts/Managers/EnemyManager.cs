@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 /**
  * \brief Tracks all currently active enemies and coordinates their movement and attacks
@@ -11,11 +10,19 @@ public class EnemyManager : MonoBehaviour, IEnemyManager
     [SerializeField] private GameManager gameManager;
 
     [Header("Enemy Movement")]
-    [Tooltip("The slime's grid cell. Melee enemies walk towards it until in range; ranged enemies ignore it and instead try to keep distance from other enemies.")]
-    [FormerlySerializedAs("destination")]
-    [SerializeField] private Vector2Int slimePosition;
+    [Tooltip("Grid cell every enemy will try to move one step towards during its turn.")]
+    [SerializeField] private Vector2Int destination;
 
     private List<IEnemy> activeEnemies = new List<IEnemy>();
+
+    /**
+     * \brief The destination cell enemies walk toward. Exposed so other scripts can change it at runtime.
+    */
+    public Vector2Int Destination
+    {
+        get => destination;
+        set => destination = value;
+    }
 
     /**
      * \brief Registers a newly spawned enemy as active. Called by WaveManager after spawning.
@@ -47,9 +54,9 @@ public class EnemyManager : MonoBehaviour, IEnemyManager
     }
 
     /**
-     * \brief Lets every active enemy decide, one at a time, whether to attack or move this
-     *        turn. Melee enemies close in on the slime; ranged enemies keep spacing from
-     *        other enemies. The turn finishes once every enemy's action has completed.
+     * \brief Runs the enemy turn. Gathers all enemy positions so ranged units can space out,
+     *        then calls TakeTurn on each concrete Enemy instance. Falls back to the old
+     *        MoveTowards + attack pattern for other IEnemy implementations.
     */
     public void playTurn()
     {
@@ -63,50 +70,53 @@ public class EnemyManager : MonoBehaviour, IEnemyManager
 
         IGridManager gridManager = gameManager?.GridManager;
 
+        // Collect positions of all enemies so ranged units can evaluate spacing
+        List<Vector2Int> allEnemyPositions = new List<Vector2Int>();
+        if (gridManager != null)
+        {
+            foreach (IEnemy e in activeEnemies)
+            {
+                Vector2Int pos = gridManager.GetUnitPosition(e.EnemyID);
+                if (pos.x >= 0)
+                    allEnemyPositions.Add(pos);
+            }
+        }
+
         int remaining = activeEnemies.Count;
 
         foreach (IEnemy enemy in activeEnemies)
         {
-            System.Action onEnemyDone = () =>
+            if (enemy is Enemy concreteEnemy)
             {
-                remaining--;
-                if (remaining <= 0)
-                    gameManager?.EndEnemyTurn();
-            };
+                // Build list of OTHER enemy positions (exclude this enemy so it doesn't think it's clumped with itself)
+                List<Vector2Int> otherPositions = new List<Vector2Int>();
+                Vector2Int myPos = gridManager.GetUnitPosition(enemy.EnemyID);
+                foreach (Vector2Int pos in allEnemyPositions)
+                {
+                    if (pos != myPos)
+                        otherPositions.Add(pos);
+                }
 
-            if (gridManager == null)
-            {
-                enemy.attack(onEnemyDone);
-                continue;
+                concreteEnemy.TakeTurn(destination, otherPositions, gridManager, () =>
+                {
+                    remaining--;
+                    if (remaining <= 0)
+                        gameManager?.EndEnemyTurn();
+                });
             }
+            else
+            {
+                // Fallback for other IEnemy implementations
+                if (gridManager != null)
+                    enemy.MoveTowards(destination, gridManager);
 
-            List<Vector2Int> otherEnemyPositions = GetOtherEnemyPositions(enemy, gridManager);
-            enemy.TakeTurn(slimePosition, otherEnemyPositions, gridManager, onEnemyDone);
+                enemy.attack(() =>
+                {
+                    remaining--;
+                    if (remaining <= 0)
+                        gameManager?.EndEnemyTurn();
+                });
+            }
         }
-    }
-
-    /**
-     * \brief Gathers the current grid positions of every active enemy except the given one.
-     *        Computed fresh for each enemy's turn so it reflects moves already made earlier
-     *        in the same enemy phase.
-     * \param self The enemy to exclude.
-     * \param gridManager The grid manager used to look up positions.
-     * \return Grid positions of all other active enemies currently found on the grid.
-    */
-    private List<Vector2Int> GetOtherEnemyPositions(IEnemy self, IGridManager gridManager)
-    {
-        List<Vector2Int> positions = new List<Vector2Int>(activeEnemies.Count);
-
-        foreach (IEnemy other in activeEnemies)
-        {
-            if (other == self)
-                continue;
-
-            Vector2Int pos = gridManager.GetUnitPosition(other.EnemyID);
-            if (pos.x >= 0 && pos.y >= 0)
-                positions.Add(pos);
-        }
-
-        return positions;
     }
 }

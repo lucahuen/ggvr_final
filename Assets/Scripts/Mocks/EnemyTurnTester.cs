@@ -4,7 +4,9 @@ using UnityEngine.InputSystem;
 /**
  * \brief Test-only helper for manually triggering enemy turns and inspecting enemy
  *        positions, without waiting on GameManager's player-turn timer.
- *        Space: trigger one enemy turn. P: log every active enemy's grid position.
+ *        T: trigger one enemy turn.
+ *        P: log every active enemy's grid position.
+ *        Space is intentionally NOT used to avoid conflict with PlayerManager.
 */
 public class EnemyTurnTester : MonoBehaviour
 {
@@ -13,7 +15,9 @@ public class EnemyTurnTester : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current.spaceKey.wasPressedThisFrame)
+        // Changed from Space to T — Space is already consumed by PlayerManager to end the player turn.
+        // Using Space here caused enemies to get two turns (one from tester, one from GameLoop).
+        if (Keyboard.current.tKey.wasPressedThisFrame)
         {
             Debug.Log("[EnemyTurnTester] Manually triggering enemy turn.");
             enemyManager?.playTurn();

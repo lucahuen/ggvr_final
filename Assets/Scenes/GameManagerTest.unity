@@ -562,7 +562,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7745989699902131499, guid: 134ddab442183804082f59ece10ab735, type: 3}
       propertyPath: attackRange
-      value: 3
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 7745989699902131499, guid: 134ddab442183804082f59ece10ab735, type: 3}
       propertyPath: movementSpeed
@@ -884,7 +884,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 691306458216245368, guid: 34bfb003f147ae841b0da7bdc9926acc, type: 3}
       propertyPath: attackRange
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 6244616877414300149, guid: 34bfb003f147ae841b0da7bdc9926acc, type: 3}
       propertyPath: m_LocalPosition.x
@@ -980,7 +980,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyManager
   gameManager: {fileID: 918538594}
-  slimePosition: {x: 6, y: 6}
+  destination: {x: 9, y: 9}
 --- !u!4 &1903149371
 Transform:
   m_ObjectHideFlags: 0
