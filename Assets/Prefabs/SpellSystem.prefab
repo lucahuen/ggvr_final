@@ -107,11 +107,12 @@ MonoBehaviour:
   waterSelectionEulerOffset: {x: 90, y: 0, z: 0}
   fireSelectionPalmOffset: {x: 0, y: -0.01, z: 0.045}
   fireSelectionEulerOffset: {x: 0, y: 0, z: 0}
+  airSelectionPalmOffset: {x: -0.0281, y: -0.0368, z: -0.1141}
   selectionAuraScale: 0.12
   fireSelectionAuraScale: 0.1
   waterSelectionAuraScale: 0.18
   earthSelectionAuraScale: 0.12
-  airSelectionAuraScale: 0.18
+  airSelectionAuraScale: 0.055
   selectionAuraDuration: 1
   selectionAuraFadeDuration: 0.25
   earthAuraStartTime: 2

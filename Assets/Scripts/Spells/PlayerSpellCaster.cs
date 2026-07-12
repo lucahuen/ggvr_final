@@ -32,11 +32,13 @@ public sealed class PlayerSpellCaster : MonoBehaviour, ISpellCaster
     [SerializeField] private Vector3 waterSelectionEulerOffset = new Vector3(90f, 0f, 0f);
     [SerializeField] private Vector3 fireSelectionPalmOffset = new Vector3(0f, -0.01f, 0.045f);
     [SerializeField] private Vector3 fireSelectionEulerOffset = Vector3.zero;
+    [SerializeField] private Vector3 airSelectionPalmOffset =
+        new Vector3(-0.0281f, -0.0368f, -0.1141f);
     [SerializeField] private float selectionAuraScale = 0.12f;
     [SerializeField] private float fireSelectionAuraScale = 0.1f;
     [SerializeField] private float waterSelectionAuraScale = 0.18f;
     [SerializeField] private float earthSelectionAuraScale = 0.12f;
-    [SerializeField] private float airSelectionAuraScale = 0.18f;
+    [SerializeField] private float airSelectionAuraScale = 0.055f;
     [SerializeField] private float selectionAuraDuration = 1f;
     [SerializeField] private float selectionAuraFadeDuration = 0.25f;
     [SerializeField] private float earthAuraStartTime = 2f;
@@ -248,6 +250,7 @@ public sealed class PlayerSpellCaster : MonoBehaviour, ISpellCaster
         {
             ElementType.Water => waterSelectionPalmOffset,
             ElementType.Fire => fireSelectionPalmOffset,
+            ElementType.Air => airSelectionPalmOffset,
             _ => selectionAuraPalmOffset
         };
         Vector3 eulerOffset = selectedMagicElement switch
