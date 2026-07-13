@@ -21,12 +21,16 @@ public class GameManager : MonoBehaviour, IGameManager
     [SerializeField] private UnityEvent enemyAction;
     [SerializeField] private PlayerManager playerManager;
     [SerializeField] private GridView gridView;
+    [SerializeField] private WaveManager waveManager;
 
     [Header("Grid Settings")]
     [SerializeField] private int gridWidth = 10;
     [SerializeField] private int gridHeight = 10;
     [SerializeField] private Vector3 gridOrigin = Vector3.zero;
     [SerializeField] private float cellSize = 1f;
+
+    [Header("Spawn Points")]
+    [SerializeField] private Vector2Int[] spawnPoints;
 
     private GridManager gridManager;
     private float elapsedTime = 0f;
@@ -129,6 +133,22 @@ public class GameManager : MonoBehaviour, IGameManager
         }
 
         gameLoopCoroutine = StartCoroutine(GameLoop());
+
+        StartWaveManager();
+
+    }
+
+    private void StartWaveManager()
+    {
+        ApplySpawnPoints();
+
+        if (waveManager != null)
+        {
+            waveManager.Init(gridManager);
+            waveManager.StartLevel();
+        }
+        else
+            Debug.LogWarning("[MockGameManager] No WaveManager assigned.");
     }
 
     /**
@@ -172,6 +192,14 @@ public class GameManager : MonoBehaviour, IGameManager
         currentPhase = TurnPhase.Enemy;
         isEnemyTurnComplete = false;
         enemyAction?.Invoke();
+    }
+
+    private void ApplySpawnPoints()
+    {
+        if (spawnPoints == null) return;
+
+        foreach (Vector2Int pos in spawnPoints)
+            gridManager.SetSpawnPoint(pos.x, pos.y);
     }
 
     /**

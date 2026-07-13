@@ -3,6 +3,9 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
+
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -70,6 +73,14 @@ public class PlayerQuestionnaireManager : MonoBehaviour
         warningText.gameObject.SetActive(false);
     }
 
+    private void Update()
+    {
+        // debug: call OnConfirm when pressing spacebar
+        if (Keyboard.current.periodKey.wasPressedThisFrame)
+        {
+            OnConfirm();
+        }
+    }
 
 
 
@@ -106,6 +117,7 @@ public class PlayerQuestionnaireManager : MonoBehaviour
         answers.timestamp = System.DateTime.UtcNow.ToString("o");
         answers.sessionId = System.Guid.NewGuid().ToString();
         StartCoroutine(SubmitData(answers));
+        SceneManager.LoadScene("PrototypeLevel");
     }
 
     private void ShowNextPanel()

@@ -20,13 +20,13 @@ MonoBehaviour:
   - enemyType: 0
     element: 2
     count: 3
-    delayBefore: 1
+    delayBefore: 0
   - enemyType: 0
     element: 2
     count: 1
-    delayBefore: 1
+    delayBefore: 0
   - enemyType: 0
     element: 2
     count: 2
-    delayBefore: 2
+    delayBefore: 0
   turnsBetweenWaves: 3
